@@ -6,8 +6,51 @@ Modelo digital
    Analiza un modelo mantenido por su fabricante en :doc:`la práctica de URDF y TF2 del xArm 6 <xarm_modelo>`.
 
 
-Archivos URDF
--------------
+Archivos URDF con ROS2
+------------------------
+
+¿Qué es URDF? 
+~~~~~~~~~~~~~~~~~
+
+Un archivo URDF (Unified Robot Description Format) es un archivo que 
+permite describir la estructura física de un robot para que ROS 2 
+pueda conocer cómo está construido.
+
+Dicho de forma sencilla, un URDF es como el plano digital de un robot: 
+indica qué piezas tiene, cómo están conectadas y cómo pueden moverse 
+unas respecto a otras.
+
+1. ¿Qué información contiene un URDF?
+
+Un archivo URDF utiliza el lenguaje XML para describir principalmente 
+dos elementos:
+
+-  Links (eslabones): Representan las partes rígidas del robot, 
+   como la base, los brazos, las ruedas o la herramienta.
+
+-  Joints (articulaciones): Definen cómo se conectan los eslabones 
+   y qué movimientos están permitidos, como girar o desplazarse linealmente.
+
+También puede incluir dimensiones, geometrías visuales, masas, propiedades de inercia y modelos de colisión.
+
+2. ¿Cómo se relaciona el URDF con ROS 2?
+
+ROS 2 utiliza la descripción URDF como referencia para comprender la 
+estructura del robot.
+
+- Archivo URDF: Describe piezas y articulaciones
+
+- ROS 2: robot_state_publisher + joint_states + TF
+
+- RViz 2: Visualización del robot y sus movimientos
+
+Por ejemplo, cuando una articulación gira 45°, ROS 2 puede utilizar el 
+URDF y la posición de esa articulación para calcular cómo deben ubicarse los demás eslabones.
+
+Así, en RViz 2 puedes observar cómo cambia la postura del robot.
+
+Crear archivos URDF
+~~~~~~~~~~~~~~~~~~~~~
 
 Para crear archivos URDF en base a diseños personalidados de robots con
 solidworks, es necesario descargar la extensión URDF.
@@ -44,7 +87,7 @@ se encuentra el modelo base que será utilizado para configurar el
 visualizador RVIZ2 de ROS2.
 
 Visualización de archivos URDF
-------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Para visualizar y manipular el archivo URDF creado se utiliza la
 herramienta RVIZ, a continuación se muestra los pasos para su
@@ -194,7 +237,7 @@ contenido:
    ros2 launch mi_pkg_python visualizar_rviz.launch.py
 
 Manejo de datos en RVIZ con URDF.
----------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En este caso se busca crear archivos que permitan obtener y colocar
 valores en las juntas del modelo URDF creado.
@@ -202,8 +245,7 @@ valores en las juntas del modelo URDF creado.
 Los datos de las juntas se publican y escuchan utilizando el tipo de
 mensaje ``JointState``
 
-JointState
-~~~~~~~~~~
+**JointState**
 
 El mensaje ``JointState`` representa el **estado actual de las
 articulaciones** del robot.
@@ -325,8 +367,7 @@ Dentro de la carpeta mqtt_python crear los archivos  ``0_urdf_sub.py`` y ``0_urd
 Agregar los programas en el setup.py para poder ejecutarlos con ROS2.
 
 
-tf2
-~~~
+**tf2**
 
 | ``tf2`` es el sistema que gestiona **transformaciones espaciales entre
   los frames** del robot.
@@ -464,18 +505,11 @@ generar archivos URDF de forma más ordenada, reutilizable y parametrizable.
 
 La idea principal es:
 
-.. code-block:: text
-
-   XACRO  ->  genera  ->  URDF
-   humano               ROS 2
-
-Es decir:
-
 - **XACRO** es el archivo que editamos nosotros.
 - **URDF** es el resultado final que ROS 2 utiliza.
 
 Instalación de XACRO
---------------------
+~~~~~~~~~~~~~~~~~~~~~~
 
 Para usar XACRO en ROS 2, primero se debe instalar el paquete correspondiente
 a la distribución de ROS 2 utilizada.
@@ -498,13 +532,12 @@ También se puede probar ejecutando:
    dpkg-query -W -f='${Version}\n' ros-jazzy-xacro
 
 Diferencia entre URDF y XACRO
------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-URDF
-~~~~
+**URDF**
 
-Un archivo URDF es un archivo XML plano. Define directamente todos los elementos
-del robot.
+Un archivo URDF es un archivo XML plano. Define directamente todos 
+los elementosdel robot.
 
 Ejemplo simple en URDF:
 
@@ -522,8 +555,7 @@ por ejemplo para lanzar dos robots iguales en RViz2. Si ambos robots tienen
 links llamados ``base_link`` o joints llamados ``brazo_joint``, los nombres se
 repiten y se generan conflictos en TF y en ``joint_states``.
 
-XACRO
-~~~~~
+**XACRO**
 
 XACRO permite agregar variables, argumentos y macros.
 
@@ -543,24 +575,12 @@ De esta manera, el mismo robot puede generarse como:
 Esto permite lanzar dos robots iguales sin conflictos de nombres.
 
 Conversión de URDF a XACRO
---------------------------
-
-Para el siguiente ejemplo se usa el archivo urdf_2.zip, dentro del directorio mi_pkg_python crearemos
-el directorio urdf_2.
-
-.. code-block:: text
-
-   urdf_2
-       ├── meshes
-       └── urdf_2.urdf
-
-Resultado:
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Para convertir un archivo ``.urdf`` a ``.urdf.xacro`` se deben seguir varios
 pasos.
 
 1. Cambiar la extensión del archivo
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Por ejemplo, si se tiene:
 
@@ -575,7 +595,6 @@ se puede crear una nueva versión:
    touch ensamblaje.urdf.xacro
 
 2. Agregar el espacio de nombres de XACRO
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En un URDF normal se suele tener algo como:
 
@@ -589,8 +608,7 @@ En XACRO se debe cambiar por:
 
    <robot xmlns:xacro="http://ros.org/wiki/xacro" name="ensamblaje">
 
-3. Agregar un argumento para el prefijo
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**3. Agregar un argumento para el prefijo**
 
 Justo después de abrir la etiqueta ``robot``, se agrega:
 
@@ -619,8 +637,7 @@ Si no se agrega la propiedad, puede aparecer el error:
 
    error: name 'prefix' is not defined
 
-4. Agregar el prefijo a links y joints
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**4. Agregar el prefijo a links y joints**
 
 Antes:
 
@@ -676,12 +693,11 @@ Ejemplo:
 
 .. code-block:: xml
 
-   <mesh filename="package://mi_pkg_python/urdf_2/meshes/base_link.STL"/>
+   <mesh filename="package://mi_pkg_python/urdf/meshes/base_link.STL"/>
 
 Esto puede mantenerse igual.
 
-Probar el archivo XACRO
-~~~~~~~~~~~~~~~~~~~~~~~~~
+**Probar el archivo XACRO**
 
 Antes de usar el archivo XACRO en un launch, es recomendable probarlo desde la
 terminal.
@@ -700,8 +716,7 @@ También se puede generar un URDF temporal:
 
 Si no aparece ningún error, el archivo XACRO está correctamente definido.
 
-XACRO en archivos launch
-~~~~~~~~~~~~~~~~~~~~~~~~~
+**XACRO en archivos launch**
 
 En ROS 2, normalmente no se genera manualmente el archivo URDF. En su lugar,
 se ejecuta XACRO desde el archivo launch y el resultado se pasa directamente al
@@ -771,8 +786,7 @@ Resultado:
 
 De esta forma, los nombres de los links, joints y frames TF no se pisan.
 
-Launch para dos robots iguales
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Launch para dos robots iguales**
 
 Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:
 
@@ -903,8 +917,7 @@ Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:
       ])
 
 
-Explicación del launch
-~~~~~~~~~~~~~~~~~~~~~~~~~
+**Explicación del launch**
 
 **Generación de los robots**
 
@@ -977,36 +990,6 @@ Ejemplo:
 
 Esto coloca el segundo robot un metro desplazado en el eje X.
 
-Configuración en RViz2
-~~~~~~~~~~~~~~~~~~~~~~~
-
-En RViz2:
-
-1. Cambiar ``Fixed Frame`` a:
-
-   .. code-block:: text
-
-      world
-
-2. Agregar un display tipo ``RobotModel`` para el robot 1.
-
-   Description Topic:
-
-   .. code-block:: text
-
-      /r1/robot_description
-
-3. Agregar otro display tipo ``RobotModel`` para el robot 2.
-
-   Description Topic:
-
-   .. code-block:: text
-
-      /r2/robot_description
-
-Si se usa un solo ``RobotModel``, RViz2 puede mostrar solo uno de los robots.
-Por eso, para multi-robot, se recomienda agregar un ``RobotModel`` por cada
-robot.
 
 Dependencias en package.xml
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1062,6 +1045,38 @@ Después de modificar ``setup.py`` o agregar archivos nuevos, se debe recompilar
 
    colcon build --symlink-install
    source install/setup.bash
+
+Configuración en RViz2
+~~~~~~~~~~~~~~~~~~~~~~~
+
+En RViz2:
+
+1. Cambiar ``Fixed Frame`` a:
+
+   .. code-block:: text
+
+      world
+
+2. Agregar un display tipo ``RobotModel`` para el robot 1.
+
+   Description Topic:
+
+   .. code-block:: text
+
+      /r1/robot_description
+
+3. Agregar otro display tipo ``RobotModel`` para el robot 2.
+
+   Description Topic:
+
+   .. code-block:: text
+
+      /r2/robot_description
+
+Si se usa un solo ``RobotModel``, RViz2 puede mostrar solo uno de los robots.
+Por eso, para multi-robot, se recomienda agregar un ``RobotModel`` por cada
+robot.
+
 
 Errores comunes
 ---------------

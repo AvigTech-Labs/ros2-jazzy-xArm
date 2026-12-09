@@ -68,35 +68,23 @@
 <li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">Estructura de programación MQTT con Mosquitto y Python</a></li>
 <li class="toctree-l1"><a class="reference internal" href="drivers.html">Drivers para Steppers</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Modelo digital</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#archivos-urdf">Archivos URDF</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#visualizacion-de-archivos-urdf">Visualización de archivos URDF</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#manejo-de-datos-en-rviz-con-urdf">Manejo de datos en RVIZ con URDF.</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#jointstate">JointState</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#tf2">tf2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#archivos-urdf-con-ros2">Archivos URDF con ROS2</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#que-es-urdf">¿Qué es URDF?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#crear-archivos-urdf">Crear archivos URDF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#visualizacion-de-archivos-urdf">Visualización de archivos URDF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#manejo-de-datos-en-rviz-con-urdf">Manejo de datos en RVIZ con URDF.</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#archivos-xacro-en-ros-2">Archivos Xacro en ROS 2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#instalacion-de-xacro">Instalación de XACRO</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#diferencia-entre-urdf-y-xacro">Diferencia entre URDF y XACRO</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#urdf">URDF</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#xacro">XACRO</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#conversion-de-urdf-a-xacro">Conversión de URDF a XACRO</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#cambiar-la-extension-del-archivo">1. Cambiar la extensión del archivo</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#agregar-el-espacio-de-nombres-de-xacro">2. Agregar el espacio de nombres de XACRO</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#agregar-un-argumento-para-el-prefijo">3. Agregar un argumento para el prefijo</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#agregar-el-prefijo-a-links-y-joints">4. Agregar el prefijo a links y joints</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#probar-el-archivo-xacro">Probar el archivo XACRO</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#xacro-en-archivos-launch">XACRO en archivos launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#archivos-xacro-en-ros-2">Archivos Xacro en ROS 2</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#instalacion-de-xacro">Instalación de XACRO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#diferencia-entre-urdf-y-xacro">Diferencia entre URDF y XACRO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#conversion-de-urdf-a-xacro">Conversión de URDF a XACRO</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#multi-robot-con-xacro">Multi-robot con XACRO</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#launch-para-dos-robots-iguales">Launch para dos robots iguales</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#explicacion-del-launch">Explicación del launch</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#configuracion-en-rviz2">Configuración en RViz2</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#dependencias-en-package-xml">Dependencias en package.xml</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#instalacion-de-archivos-en-setup-py">Instalación de archivos en setup.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuracion-en-rviz2">Configuración en RViz2</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#errores-comunes">Errores comunes</a><ul>
@@ -150,8 +138,44 @@
 <p class="admonition-title">Nota</p>
 <p>Analiza un modelo mantenido por su fabricante en <a class="reference internal" href="xarm_modelo.html"><span class="doc">la práctica de URDF y TF2 del xArm 6</span></a>.</p>
 </div>
-<section id="archivos-urdf">
-<h2>Archivos URDF<a class="headerlink" href="#archivos-urdf" title="Link to this heading"></a></h2>
+<section id="archivos-urdf-con-ros2">
+<h2>Archivos URDF con ROS2<a class="headerlink" href="#archivos-urdf-con-ros2" title="Link to this heading"></a></h2>
+<section id="que-es-urdf">
+<h3>¿Qué es URDF?<a class="headerlink" href="#que-es-urdf" title="Link to this heading"></a></h3>
+<p>Un archivo URDF (Unified Robot Description Format) es un archivo que
+permite describir la estructura física de un robot para que ROS 2
+pueda conocer cómo está construido.</p>
+<p>Dicho de forma sencilla, un URDF es como el plano digital de un robot:
+indica qué piezas tiene, cómo están conectadas y cómo pueden moverse
+unas respecto a otras.</p>
+<ol class="arabic simple">
+<li><p>¿Qué información contiene un URDF?</p></li>
+</ol>
+<p>Un archivo URDF utiliza el lenguaje XML para describir principalmente
+dos elementos:</p>
+<ul class="simple">
+<li><p>Links (eslabones): Representan las partes rígidas del robot,
+como la base, los brazos, las ruedas o la herramienta.</p></li>
+<li><p>Joints (articulaciones): Definen cómo se conectan los eslabones
+y qué movimientos están permitidos, como girar o desplazarse linealmente.</p></li>
+</ul>
+<p>También puede incluir dimensiones, geometrías visuales, masas, propiedades de inercia y modelos de colisión.</p>
+<ol class="arabic simple" start="2">
+<li><p>¿Cómo se relaciona el URDF con ROS 2?</p></li>
+</ol>
+<p>ROS 2 utiliza la descripción URDF como referencia para comprender la
+estructura del robot.</p>
+<ul class="simple">
+<li><p>Archivo URDF: Describe piezas y articulaciones</p></li>
+<li><p>ROS 2: robot_state_publisher + joint_states + TF</p></li>
+<li><p>RViz 2: Visualización del robot y sus movimientos</p></li>
+</ul>
+<p>Por ejemplo, cuando una articulación gira 45°, ROS 2 puede utilizar el
+URDF y la posición de esa articulación para calcular cómo deben ubicarse los demás eslabones.</p>
+<p>Así, en RViz 2 puedes observar cómo cambia la postura del robot.</p>
+</section>
+<section id="crear-archivos-urdf">
+<h3>Crear archivos URDF<a class="headerlink" href="#crear-archivos-urdf" title="Link to this heading"></a></h3>
 <p>Para crear archivos URDF en base a diseños personalidados de robots con
 solidworks, es necesario descargar la extensión URDF.</p>
 <p><a class="reference external" href="https://github.com/ros/solidworks_urdf_exporter">Extension-Solid</a>,
@@ -185,7 +209,7 @@ se encuentra el modelo base que será utilizado para configurar el
 visualizador RVIZ2 de ROS2.</p>
 </section>
 <section id="visualizacion-de-archivos-urdf">
-<h2>Visualización de archivos URDF<a class="headerlink" href="#visualizacion-de-archivos-urdf" title="Link to this heading"></a></h2>
+<h3>Visualización de archivos URDF<a class="headerlink" href="#visualizacion-de-archivos-urdf" title="Link to this heading"></a></h3>
 <p>Para visualizar y manipular el archivo URDF creado se utiliza la
 herramienta RVIZ, a continuación se muestra los pasos para su
 configuración.</p>
@@ -325,13 +349,12 @@ ros2<span class="w"> </span>launch<span class="w"> </span>mi_pkg_python<span cla
 </div>
 </section>
 <section id="manejo-de-datos-en-rviz-con-urdf">
-<h2>Manejo de datos en RVIZ con URDF.<a class="headerlink" href="#manejo-de-datos-en-rviz-con-urdf" title="Link to this heading"></a></h2>
+<h3>Manejo de datos en RVIZ con URDF.<a class="headerlink" href="#manejo-de-datos-en-rviz-con-urdf" title="Link to this heading"></a></h3>
 <p>En este caso se busca crear archivos que permitan obtener y colocar
 valores en las juntas del modelo URDF creado.</p>
 <p>Los datos de las juntas se publican y escuchan utilizando el tipo de
 mensaje <code class="docutils literal notranslate"><span class="pre">JointState</span></code></p>
-<section id="jointstate">
-<h3>JointState<a class="headerlink" href="#jointstate" title="Link to this heading"></a></h3>
+<p><strong>JointState</strong></p>
 <p>El mensaje <code class="docutils literal notranslate"><span class="pre">JointState</span></code> representa el <strong>estado actual de las
 articulaciones</strong> del robot.</p>
 <p><strong>Campos del mensaje</strong></p>
@@ -447,9 +470,7 @@ del robot.</p>
 </div>
 </div></div>
 <p>Agregar los programas en el setup.py para poder ejecutarlos con ROS2.</p>
-</section>
-<section id="tf2">
-<h3>tf2<a class="headerlink" href="#tf2" title="Link to this heading"></a></h3>
+<p><strong>tf2</strong></p>
 <div class="line-block">
 <div class="line"><code class="docutils literal notranslate"><span class="pre">tf2</span></code> es el sistema que gestiona <strong>transformaciones espaciales entre
 los frames</strong> del robot.</div>
@@ -574,18 +595,12 @@ práctico.</p>
 <p>Para esto se utiliza <strong>XACRO</strong> (<em>XML Macros</em>), una herramienta que permite
 generar archivos URDF de forma más ordenada, reutilizable y parametrizable.</p>
 <p>La idea principal es:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>XACRO  -&gt;  genera  -&gt;  URDF
-humano               ROS 2
-</pre></div>
-</div>
-<p>Es decir:</p>
 <ul class="simple">
 <li><p><strong>XACRO</strong> es el archivo que editamos nosotros.</p></li>
 <li><p><strong>URDF</strong> es el resultado final que ROS 2 utiliza.</p></li>
 </ul>
-</section>
 <section id="instalacion-de-xacro">
-<h2>Instalación de XACRO<a class="headerlink" href="#instalacion-de-xacro" title="Link to this heading"></a></h2>
+<h3>Instalación de XACRO<a class="headerlink" href="#instalacion-de-xacro" title="Link to this heading"></a></h3>
 <p>Para usar XACRO en ROS 2, primero se debe instalar el paquete correspondiente
 a la distribución de ROS 2 utilizada.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
@@ -602,11 +617,10 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 </div>
 </section>
 <section id="diferencia-entre-urdf-y-xacro">
-<h2>Diferencia entre URDF y XACRO<a class="headerlink" href="#diferencia-entre-urdf-y-xacro" title="Link to this heading"></a></h2>
-<section id="urdf">
-<h3>URDF<a class="headerlink" href="#urdf" title="Link to this heading"></a></h3>
-<p>Un archivo URDF es un archivo XML plano. Define directamente todos los elementos
-del robot.</p>
+<h3>Diferencia entre URDF y XACRO<a class="headerlink" href="#diferencia-entre-urdf-y-xacro" title="Link to this heading"></a></h3>
+<p><strong>URDF</strong></p>
+<p>Un archivo URDF es un archivo XML plano. Define directamente todos
+los elementosdel robot.</p>
 <p>Ejemplo simple en URDF:</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
 
@@ -620,9 +634,7 @@ del robot.</p>
 por ejemplo para lanzar dos robots iguales en RViz2. Si ambos robots tienen
 links llamados <code class="docutils literal notranslate"><span class="pre">base_link</span></code> o joints llamados <code class="docutils literal notranslate"><span class="pre">brazo_joint</span></code>, los nombres se
 repiten y se generan conflictos en TF y en <code class="docutils literal notranslate"><span class="pre">joint_states</span></code>.</p>
-</section>
-<section id="xacro">
-<h3>XACRO<a class="headerlink" href="#xacro" title="Link to this heading"></a></h3>
+<p><strong>XACRO</strong></p>
 <p>XACRO permite agregar variables, argumentos y macros.</p>
 <p>Por ejemplo, se puede usar un prefijo:</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}base_link"</span><span class="nt">/&gt;</span>
@@ -635,21 +647,13 @@ r2_base_link
 </div>
 <p>Esto permite lanzar dos robots iguales sin conflictos de nombres.</p>
 </section>
-</section>
 <section id="conversion-de-urdf-a-xacro">
-<h2>Conversión de URDF a XACRO<a class="headerlink" href="#conversion-de-urdf-a-xacro" title="Link to this heading"></a></h2>
-<p>Para el siguiente ejemplo se usa el archivo urdf_2.zip, dentro del directorio mi_pkg_python crearemos
-el directorio urdf_2.</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>urdf_2
-    ├── meshes
-    └── urdf_2.urdf
-</pre></div>
-</div>
-<p>Resultado:</p>
+<h3>Conversión de URDF a XACRO<a class="headerlink" href="#conversion-de-urdf-a-xacro" title="Link to this heading"></a></h3>
 <p>Para convertir un archivo <code class="docutils literal notranslate"><span class="pre">.urdf</span></code> a <code class="docutils literal notranslate"><span class="pre">.urdf.xacro</span></code> se deben seguir varios
 pasos.</p>
-<section id="cambiar-la-extension-del-archivo">
-<h3>1. Cambiar la extensión del archivo<a class="headerlink" href="#cambiar-la-extension-del-archivo" title="Link to this heading"></a></h3>
+<ol class="arabic simple">
+<li><p>Cambiar la extensión del archivo</p></li>
+</ol>
 <p>Por ejemplo, si se tiene:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ensamblaje.urdf
 </pre></div>
@@ -658,9 +662,9 @@ pasos.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>touch ensamblaje.urdf.xacro
 </pre></div>
 </div>
-</section>
-<section id="agregar-el-espacio-de-nombres-de-xacro">
-<h3>2. Agregar el espacio de nombres de XACRO<a class="headerlink" href="#agregar-el-espacio-de-nombres-de-xacro" title="Link to this heading"></a></h3>
+<ol class="arabic simple" start="2">
+<li><p>Agregar el espacio de nombres de XACRO</p></li>
+</ol>
 <p>En un URDF normal se suele tener algo como:</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;robot</span><span class="w"> </span><span class="na">name=</span><span class="s">"ensamblaje"</span><span class="nt">&gt;</span>
 </pre></div>
@@ -669,9 +673,7 @@ pasos.</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;robot</span><span class="w"> </span><span class="na">xmlns:xacro=</span><span class="s">"http://ros.org/wiki/xacro"</span><span class="w"> </span><span class="na">name=</span><span class="s">"ensamblaje"</span><span class="nt">&gt;</span>
 </pre></div>
 </div>
-</section>
-<section id="agregar-un-argumento-para-el-prefijo">
-<h3>3. Agregar un argumento para el prefijo<a class="headerlink" href="#agregar-un-argumento-para-el-prefijo" title="Link to this heading"></a></h3>
+<p><strong>3. Agregar un argumento para el prefijo</strong></p>
 <p>Justo después de abrir la etiqueta <code class="docutils literal notranslate"><span class="pre">robot</span></code>, se agrega:</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;xacro:arg</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">default=</span><span class="s">""</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;xacro:property</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">value=</span><span class="s">"$(arg prefix)"</span><span class="nt">/&gt;</span>
@@ -690,9 +692,7 @@ pasos.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>error: name 'prefix' is not defined
 </pre></div>
 </div>
-</section>
-<section id="agregar-el-prefijo-a-links-y-joints">
-<h3>4. Agregar el prefijo a links y joints<a class="headerlink" href="#agregar-el-prefijo-a-links-y-joints" title="Link to this heading"></a></h3>
+<p><strong>4. Agregar el prefijo a links y joints</strong></p>
 <p>Antes:</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
 
@@ -736,13 +736,11 @@ pasos.</p>
 <p>Los archivos STL o DAE normalmente no necesitan prefijo, porque son archivos
 compartidos por ambos robots.</p>
 <p>Ejemplo:</p>
-<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://mi_pkg_python/urdf_2/meshes/base_link.STL"</span><span class="nt">/&gt;</span>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://mi_pkg_python/urdf/meshes/base_link.STL"</span><span class="nt">/&gt;</span>
 </pre></div>
 </div>
 <p>Esto puede mantenerse igual.</p>
-</section>
-<section id="probar-el-archivo-xacro">
-<h3>Probar el archivo XACRO<a class="headerlink" href="#probar-el-archivo-xacro" title="Link to this heading"></a></h3>
+<p><strong>Probar el archivo XACRO</strong></p>
 <p>Antes de usar el archivo XACRO en un launch, es recomendable probarlo desde la
 terminal.</p>
 <p>Ejemplo:</p>
@@ -754,9 +752,7 @@ terminal.</p>
 </pre></div>
 </div>
 <p>Si no aparece ningún error, el archivo XACRO está correctamente definido.</p>
-</section>
-<section id="xacro-en-archivos-launch">
-<h3>XACRO en archivos launch<a class="headerlink" href="#xacro-en-archivos-launch" title="Link to this heading"></a></h3>
+<p><strong>XACRO en archivos launch</strong></p>
 <p>En ROS 2, normalmente no se genera manualmente el archivo URDF. En su lugar,
 se ejecuta XACRO desde el archivo launch y el resultado se pasa directamente al
 parámetro <code class="docutils literal notranslate"><span class="pre">robot_description</span></code>.</p>
@@ -814,8 +810,7 @@ r2_brazo_joint
 </pre></div>
 </div>
 <p>De esta forma, los nombres de los links, joints y frames TF no se pisan.</p>
-<section id="launch-para-dos-robots-iguales">
-<h3>Launch para dos robots iguales<a class="headerlink" href="#launch-para-dos-robots-iguales" title="Link to this heading"></a></h3>
+<p><strong>Launch para dos robots iguales</strong></p>
 <p>Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">launch</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaunchDescription</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
@@ -942,9 +937,7 @@ r2_brazo_joint
    <span class="p">])</span>
 </pre></div>
 </div>
-</section>
-<section id="explicacion-del-launch">
-<h3>Explicación del launch<a class="headerlink" href="#explicacion-del-launch" title="Link to this heading"></a></h3>
+<p><strong>Explicación del launch</strong></p>
 <p><strong>Generación de los robots</strong></p>
 <p>Estas líneas generan dos URDF diferentes a partir del mismo XACRO:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">robot1_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
@@ -997,33 +990,6 @@ world -&gt; r2_base_link
 </pre></div>
 </div>
 <p>Esto coloca el segundo robot un metro desplazado en el eje X.</p>
-</section>
-<section id="configuracion-en-rviz2">
-<h3>Configuración en RViz2<a class="headerlink" href="#configuracion-en-rviz2" title="Link to this heading"></a></h3>
-<p>En RViz2:</p>
-<ol class="arabic">
-<li><p>Cambiar <code class="docutils literal notranslate"><span class="pre">Fixed</span> <span class="pre">Frame</span></code> a:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>world
-</pre></div>
-</div>
-</li>
-<li><p>Agregar un display tipo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> para el robot 1.</p>
-<p>Description Topic:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r1/robot_description
-</pre></div>
-</div>
-</li>
-<li><p>Agregar otro display tipo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> para el robot 2.</p>
-<p>Description Topic:</p>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r2/robot_description
-</pre></div>
-</div>
-</li>
-</ol>
-<p>Si se usa un solo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code>, RViz2 puede mostrar solo uno de los robots.
-Por eso, para multi-robot, se recomienda agregar un <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> por cada
-robot.</p>
-</section>
 <section id="dependencias-en-package-xml">
 <h3>Dependencias en package.xml<a class="headerlink" href="#dependencias-en-package-xml" title="Link to this heading"></a></h3>
 <p>Para que el paquete declare correctamente sus dependencias, se recomienda agregar
@@ -1071,6 +1037,32 @@ instale correctamente.</p>
 <span class="nb">source</span><span class="w"> </span>install/setup.bash
 </pre></div>
 </div>
+</section>
+<section id="configuracion-en-rviz2">
+<h3>Configuración en RViz2<a class="headerlink" href="#configuracion-en-rviz2" title="Link to this heading"></a></h3>
+<p>En RViz2:</p>
+<ol class="arabic">
+<li><p>Cambiar <code class="docutils literal notranslate"><span class="pre">Fixed</span> <span class="pre">Frame</span></code> a:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>world
+</pre></div>
+</div>
+</li>
+<li><p>Agregar un display tipo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> para el robot 1.</p>
+<p>Description Topic:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r1/robot_description
+</pre></div>
+</div>
+</li>
+<li><p>Agregar otro display tipo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> para el robot 2.</p>
+<p>Description Topic:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r2/robot_description
+</pre></div>
+</div>
+</li>
+</ol>
+<p>Si se usa un solo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code>, RViz2 puede mostrar solo uno de los robots.
+Por eso, para multi-robot, se recomienda agregar un <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> por cada
+robot.</p>
 </section>
 </section>
 <section id="errores-comunes">
