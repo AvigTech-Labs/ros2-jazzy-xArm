@@ -448,683 +448,689 @@ archivo package.xml y asegúrate de incluir:
 .. |alt text| image:: image-1.png
 .. |image1| image:: circuit_image-1.png
 
+Archivos Xacro en ROS 2
+-----------------------
 
-Conexión URDF - Steppers
+En ROS 2, los robots normalmente se describen mediante archivos **URDF**
+(*Universal Robot Description Format*). El URDF define la estructura del robot:
+links, joints, geometría visual, colisiones e inercias.
+
+Sin embargo, cuando un robot crece en complejidad o se necesita reutilizar el
+mismo modelo varias veces, escribir todo directamente en URDF se vuelve poco
+práctico.
+
+Para esto se utiliza **XACRO** (*XML Macros*), una herramienta que permite
+generar archivos URDF de forma más ordenada, reutilizable y parametrizable.
+
+La idea principal es:
+
+.. code-block:: text
+
+   XACRO  ->  genera  ->  URDF
+   humano               ROS 2
+
+Es decir:
+
+- **XACRO** es el archivo que editamos nosotros.
+- **URDF** es el resultado final que ROS 2 utiliza.
+
+Instalación de XACRO
+--------------------
+
+Para usar XACRO en ROS 2, primero se debe instalar el paquete correspondiente
+a la distribución de ROS 2 utilizada.
+
+.. code-block:: bash
+
+   sudo apt update
+   sudo apt install ros-$ROS_DISTRO-xacro
+
+Para verificar la instalación:
+
+.. code-block:: bash
+
+   which xacro
+   xacro --version
+
+También se puede probar ejecutando:
+
+.. code-block:: bash
+
+   ros2 run xacro xacro --version
+
+Diferencia entre URDF y XACRO
+-----------------------------
+
+URDF
+~~~~
+
+Un archivo URDF es un archivo XML plano. Define directamente todos los elementos
+del robot.
+
+Ejemplo simple en URDF:
+
+.. code-block:: xml
+
+   <link name="base_link"/>
+
+   <joint name="brazo_joint" type="revolute">
+     <parent link="base_link"/>
+     <child link="brazo_link"/>
+   </joint>
+
+El problema aparece cuando se quiere reutilizar el mismo robot varias veces,
+por ejemplo para lanzar dos robots iguales en RViz2. Si ambos robots tienen
+links llamados ``base_link`` o joints llamados ``brazo_joint``, los nombres se
+repiten y se generan conflictos en TF y en ``joint_states``.
+
+XACRO
+~~~~~
+
+XACRO permite agregar variables, argumentos y macros.
+
+Por ejemplo, se puede usar un prefijo:
+
+.. code-block:: xml
+
+   <link name="${prefix}base_link"/>
+
+De esta manera, el mismo robot puede generarse como:
+
+.. code-block:: text
+
+   r1_base_link
+   r2_base_link
+
+Esto permite lanzar dos robots iguales sin conflictos de nombres.
+
+Conversión de URDF a XACRO
+--------------------------
+
+Para el siguiente ejemplo se usa el archivo urdf_2.zip, dentro del directorio mi_pkg_python crearemos
+el directorio urdf_2.
+
+.. code-block:: text
+
+   urdf_2
+       ├── meshes
+       └── urdf_2.urdf
+
+Resultado:
+
+Para convertir un archivo ``.urdf`` a ``.urdf.xacro`` se deben seguir varios
+pasos.
+
+1. Cambiar la extensión del archivo
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Por ejemplo, si se tiene:
+
+.. code-block:: text
+
+   ensamblaje.urdf
+
+se puede crear una nueva versión:
+
+.. code-block:: text
+
+   touch ensamblaje.urdf.xacro
+
+2. Agregar el espacio de nombres de XACRO
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+En un URDF normal se suele tener algo como:
+
+.. code-block:: xml
+
+   <robot name="ensamblaje">
+
+En XACRO se debe cambiar por:
+
+.. code-block:: xml
+
+   <robot xmlns:xacro="http://ros.org/wiki/xacro" name="ensamblaje">
+
+3. Agregar un argumento para el prefijo
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Justo después de abrir la etiqueta ``robot``, se agrega:
+
+.. code-block:: xml
+
+   <xacro:arg name="prefix" default=""/>
+   <xacro:property name="prefix" value="$(arg prefix)"/>
+
+Estas dos líneas son muy importantes.
+
+La primera línea declara el argumento:
+
+.. code-block:: xml
+
+   <xacro:arg name="prefix" default=""/>
+
+La segunda línea permite usar ese argumento como variable dentro del archivo:
+
+.. code-block:: xml
+
+   <xacro:property name="prefix" value="$(arg prefix)"/>
+
+Si no se agrega la propiedad, puede aparecer el error:
+
+.. code-block:: text
+
+   error: name 'prefix' is not defined
+
+4. Agregar el prefijo a links y joints
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Antes:
+
+.. code-block:: xml
+
+   <link name="base_link"/>
+
+   <joint name="brazo_joint" type="revolute">
+     <parent link="base_link"/>
+     <child link="brazo_link"/>
+   </joint>
+
+Después:
+
+.. code-block:: xml
+
+   <link name="${prefix}base_link"/>
+
+   <joint name="${prefix}brazo_joint" type="revolute">
+     <parent link="${prefix}base_link"/>
+     <child link="${prefix}brazo_link"/>
+   </joint>
+
+Se debe agregar ``${prefix}`` en:
+
+- ``link name``
+- ``joint name``
+- ``parent link``
+- ``child link``
+
+Ejemplo más completo:
+
+.. code-block:: xml
+
+   <link name="${prefix}base_link"/>
+
+   <link name="${prefix}brazo_link"/>
+
+   <joint name="${prefix}brazo_joint" type="revolute">
+     <origin xyz="0 0 0" rpy="0 0 0"/>
+     <parent link="${prefix}base_link"/>
+     <child link="${prefix}brazo_link"/>
+     <axis xyz="0 0 1"/>
+     <limit lower="-2.95" upper="2.95" effort="5.0" velocity="1.57"/>
+   </joint>
+
+Importante:
+
+Los archivos STL o DAE normalmente no necesitan prefijo, porque son archivos
+compartidos por ambos robots.
+
+Ejemplo:
+
+.. code-block:: xml
+
+   <mesh filename="package://mi_pkg_python/urdf_2/meshes/base_link.STL"/>
+
+Esto puede mantenerse igual.
+
+Probar el archivo XACRO
+-----------------------
+
+Antes de usar el archivo XACRO en un launch, es recomendable probarlo desde la
+terminal.
+
+Ejemplo:
+
+.. code-block:: bash
+
+   ros2 run xacro xacro src/mi_pkg_python/urdf/ensamblaje.urdf.xacro prefix:=r1_
+
+También se puede generar un URDF temporal:
+
+.. code-block:: bash
+
+   ros2 run xacro xacro src/mi_pkg_python/urdf/ensamblaje.urdf.xacro prefix:=r1_ > /tmp/robot_r1.urdf
+
+Si no aparece ningún error, el archivo XACRO está correctamente definido.
+
+XACRO en archivos launch
 ------------------------
 
-La arquitectura propuesta contempla el uso de la herramienta de visualización RViz2, 
-mediante la cual se manipulan las juntas del robot definidas en un archivo URDF previamente diseñado. 
-Los valores de posición de cada junta generados durante el movimiento se envían a una ESP32, encargada 
-del control de posición de los actuadores a través de los drivers DM542T y A4988. La comunicación entre ROS 2 y la ESP32 se realiza mediante el protocolo MQTT, y la ejecución del movimiento en los motores paso a paso se gestiona utilizando la librería AccelStepper.
+En ROS 2, normalmente no se genera manualmente el archivo URDF. En su lugar,
+se ejecuta XACRO desde el archivo launch y el resultado se pasa directamente al
+parámetro ``robot_description``.
 
-Ajuste de velocidad 15 RPM para 3 juntas (NEMA23+PG47 y 2x NEMA17)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Ejemplo básico:
 
-Como primer pase se realiza el calculo de ``setMaxSpeed()`` y ``setAcceleration()``
-en AccelStepper para que las 3 juntas giren a la misma velocidad angular
-en el eje final: 15 RPM.
+.. code-block:: python
 
-Se considera el sistema descrito previamente:
+   from launch.substitutions import Command
+   from launch.substitutions import PathJoinSubstitution
+   from launch_ros.substitutions import FindPackageShare
 
-- **Junta q1**: NEMA23 + driver DM542T + caja reductora PG47 ≈ 46.656:1
-  con configuración del driver a 400 pulse/rev (motor).
-- **Juntas q2 y q3**: NEMA17, con resolución usada
-  en el código: 0.9°/paso, equivalente a 400 pasos/vuelta.
+   xacro_file = PathJoinSubstitution([
+       FindPackageShare("mi_pkg_python"),
+       "urdf",
+       "ensamblaje.urdf.xacro"
+   ])
+
+   robot_description = Command([
+       "ros2 run xacro xacro ",
+       xacro_file,
+       " prefix:=r1_"
+   ])
+
+Luego se entrega esta descripción al nodo ``robot_state_publisher``:
+
+.. code-block:: python
+
+   Node(
+       package="robot_state_publisher",
+       executable="robot_state_publisher",
+       parameters=[{
+           "robot_description": robot_description
+       }]
+   )
+
+El nodo ``robot_state_publisher`` se encarga de publicar las transformaciones TF
+del robot a partir del URDF generado y de los datos de ``joint_states``.
+
+Multi-robot con XACRO
+---------------------
+
+Cuando se desea lanzar dos robots iguales en un solo RViz2, no se deben duplicar
+los archivos URDF manualmente. Lo correcto es usar un solo archivo XACRO y
+generar dos versiones con prefijos diferentes.
+
+La idea es:
+
+.. code-block:: text
+
+   ensamblaje.urdf.xacro
+       ├── prefix:=r1_  ->  robot 1
+       └── prefix:=r2_  ->  robot 2
+
+Resultado:
+
+.. code-block:: text
+
+   r1_base_link
+   r1_brazo_link
+   r1_brazo_joint
+
+   r2_base_link
+   r2_brazo_link
+   r2_brazo_joint
+
+De esta forma, los nombres de los links, joints y frames TF no se pisan.
+
+Launch para dos robots iguales
+------------------------------
+
+Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:
+
+.. code-block:: python
+
+   from launch import LaunchDescription
+   from launch_ros.actions import Node
+   from launch.substitutions import Command
+   from launch.substitutions import PathJoinSubstitution
+   from launch_ros.substitutions import FindPackageShare
+
+
+   def generate_launch_description():
+
+      xacro_file = PathJoinSubstitution([
+         FindPackageShare("mi_pkg_python"),
+         "urdf_2",
+         "ensamblaje.urdf.xacro"
+      ])
+
+      robot1_description = Command([
+         "ros2 run xacro xacro ",
+         xacro_file,
+         " prefix:=r1_"
+      ])
+
+      robot2_description = Command([
+         "ros2 run xacro xacro ",
+         xacro_file,
+         " prefix:=r2_"
+      ])
+
+      robot_state_publisher_r1 = Node(
+         package="robot_state_publisher",
+         executable="robot_state_publisher",
+         name="robot_state_publisher",
+         namespace="r1",
+         output="screen",
+         parameters=[
+               {"robot_description": robot1_description},
+               {"publish_robot_description": True}
+         ],
+         remappings=[
+               ("/joint_states", "joint_states"),
+               ("/robot_description", "robot_description")
+         ]
+      )
+
+      robot_state_publisher_r2 = Node(
+         package="robot_state_publisher",
+         executable="robot_state_publisher",
+         name="robot_state_publisher",
+         namespace="r2",
+         output="screen",
+         parameters=[
+               {"robot_description": robot2_description},
+               {"publish_robot_description": True}
+         ],
+         remappings=[
+               ("/joint_states", "joint_states"),
+               ("/robot_description", "robot_description")
+         ]
+      )
+
+      joint_state_publisher_r1 = Node(
+         package="joint_state_publisher_gui",
+         executable="joint_state_publisher_gui",
+         name="joint_state_publisher_gui",
+         namespace="r1",
+         output="screen",
+         remappings=[
+               ("/joint_states", "joint_states")
+         ]
+      )
+
+      joint_state_publisher_r2 = Node(
+         package="joint_state_publisher_gui",
+         executable="joint_state_publisher_gui",
+         name="joint_state_publisher_gui",
+         namespace="r2",
+         output="screen",
+         remappings=[
+               ("/joint_states", "joint_states")
+         ]
+      )
+
+      static_tf_r1 = Node(
+         package="tf2_ros",
+         executable="static_transform_publisher",
+         name="static_tf_r1",
+         output="screen",
+         arguments=[
+               "0", "0", "0",
+               "0", "0", "0",
+               "world",
+               "r1_base_link"
+         ]
+      )
+
+      static_tf_r2 = Node(
+         package="tf2_ros",
+         executable="static_transform_publisher",
+         name="static_tf_r2",
+         output="screen",
+         arguments=[
+               "1.0", "0", "0",
+               "0", "0", "0",
+               "world",
+               "r2_base_link"
+         ]
+      )
+
+      rviz2 = Node(
+         package="rviz2",
+         executable="rviz2",
+         name="rviz2",
+         output="screen"
+      )
+
+      return LaunchDescription([
+         robot_state_publisher_r1,
+         robot_state_publisher_r2,
+         joint_state_publisher_r1,
+         joint_state_publisher_r2,
+         static_tf_r1,
+         static_tf_r2,
+         rviz2
+      ])
+
+
+Explicación del launch
+----------------------
+
+Generación de los robots
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Estas líneas generan dos URDF diferentes a partir del mismo XACRO:
+
+.. code-block:: python
+
+   robot1_description = Command([
+       "ros2 run xacro xacro ",
+       xacro_file,
+       " prefix:=r1_"
+   ])
+
+   robot2_description = Command([
+       "ros2 run xacro xacro ",
+       xacro_file,
+       " prefix:=r2_"
+   ])
+
+El primer robot tendrá links y joints con prefijo ``r1_``.
+El segundo robot tendrá links y joints con prefijo ``r2_``.
+
+Namespaces
+~~~~~~~~~~~
+
+Cada robot se lanza dentro de un namespace diferente:
+
+.. code-block:: python
 
-.. important::
+   namespace="r1"
+   namespace="r2"
 
-   AccelStepper usa unidades:
-   - ``setMaxSpeed(steps_per_second)``
-   - ``setAcceleration(steps_per_second_squared)``
+Esto permite separar tópicos como:
 
-1. Datos del sistema (pasos por vuelta del eje final)
+.. code-block:: text
+
+   /r1/joint_states
+   /r2/joint_states
+
+Joint states independientes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Cada robot tiene su propio ``joint_state_publisher_gui``:
+
+.. code-block:: python
+
+   joint_state_publisher_r1
+   joint_state_publisher_r2
+
+Esto permite mover cada robot de forma independiente.
+
+Transformaciones fijas al mundo
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Para que ambos robots aparezcan en posiciones diferentes dentro de RViz2, se
+publican dos transformaciones fijas:
+
+.. code-block:: text
+
+   world -> r1_base_link
+   world -> r2_base_link
+
+Ejemplo:
+
+.. code-block:: python
+
+   arguments=[
+       "1.0", "0", "0",
+       "0", "0", "0",
+       "world",
+       "r2_base_link"
+   ]
+
+Esto coloca el segundo robot un metro desplazado en el eje X.
+
+Configuración en RViz2
+----------------------
 
-*Junta q1 (NEMA23 + PG47)*
+En RViz2:
 
-Configuración:
+1. Cambiar ``Fixed Frame`` a:
 
-- Pulsos por vuelta del motor (por microstepping del driver): :math:`N_{motor}=400`
-- Relación reductora: :math:`R=46.656`
+   .. code-block:: text
 
-Pulsos por vuelta del eje de salida:
+      world
 
-.. math::
+2. Agregar un display tipo ``RobotModel`` para el robot 1.
 
-   N_{q1} = N_{motor}\cdot R = 400 \cdot 46.656 = 18662.4 \;\approx\; 18662
+   Description Topic:
 
-se obtiene ``gradosPorPaso = 0.01929°``
+   .. code-block:: text
 
-*Juntas q2 y q3 (NEMA17 directos)*
+      /r1/robot_description
 
-Considerando la configuración del driver a4988 de 400 pul/rev se obtiene ``gradosPorPaso = 0.9°``
+3. Agregar otro display tipo ``RobotModel`` para el robot 2.
 
-2. Conversión general RPM → steps/s
+   Description Topic:
 
-Para cualquier junta con :math:`N` pasos/vuelta en el eje final, si se desea una
-velocidad :math:`RPM`, la velocidad en pasos/segundo es:
+   .. code-block:: text
 
-.. math::
+      /r2/robot_description
 
-   v_{steps} = \frac{RPM \cdot N}{60}
+Si se usa un solo ``RobotModel``, RViz2 puede mostrar solo uno de los robots.
+Por eso, para multi-robot, se recomienda agregar un ``RobotModel`` por cada
+robot.
 
-3. setMaxSpeed para 15 RPM
+Dependencias en package.xml
+---------------------------
 
-Junta q1 (NEMA23 + PG47)
+Para que el paquete declare correctamente sus dependencias, se recomienda agregar
+en ``package.xml``:
 
-.. math::
+.. code-block:: xml
 
-   v_{q1} = \frac{15 \cdot 18662.4}{60} = 4665.6 \;\approx\; 4666 \; \text{steps/s}
+   <exec_depend>xacro</exec_depend>
+   <exec_depend>robot_state_publisher</exec_depend>
+   <exec_depend>joint_state_publisher_gui</exec_depend>
+   <exec_depend>rviz2</exec_depend>
+   <exec_depend>tf2_ros</exec_depend>
 
-**Resultado recomendado:**
+Instalación de archivos en setup.py
+-----------------------------------
 
-.. code-block:: cpp
+En paquetes tipo ``ament_python``, se debe asegurar que el archivo XACRO se
+instale correctamente.
 
-   motor1.setMaxSpeed(4666);
+Ejemplo:
 
-Juntas q2 y q3 (NEMA17)
+.. code-block:: python
 
-.. math::
+   data_files=[
+      ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+      ('share/' + package_name, ['package.xml']),
+      ('share/' + package_name + '/urdf_1', ['urdf_1/ensamblaje.urdf']),
+      ('share/' + package_name + '/urdf_1/meshes', [
+         'urdf_1/meshes/base_link.STL',
+         'urdf_1/meshes/brazo_link.STL',
+         'urdf_1/meshes/antebrazo_link.STL',
+         'urdf_1/meshes/efector_link.STL',
+      ]),
+      ('share/' + package_name + '/urdf_2', ['urdf_2/ensamblaje.urdf.xacro']),
+      ('share/' + package_name + '/urdf_2/meshes', [
+         'urdf_2/meshes/base_link.STL',
+         'urdf_2/meshes/brazo_link.STL',
+         'urdf_2/meshes/antebrazo_link.STL',
+         'urdf_2/meshes/efector_link.STL',
+      ]),
+      ('share/' + package_name + '/launch', [
+         'launch/visualizar_rviz.launch.py',
+         'launch/visualizar_xacro.launch.py',
+         'launch/xacro_robots.launch.py'
+         ]),
+      ],
 
-   v_{q2} = v_{q3} = \frac{15 \cdot 400}{60} = 100 \;\text{steps/s}
+Después de modificar ``setup.py`` o agregar archivos nuevos, se debe recompilar:
 
-**Resultado recomendado:**
+.. code-block:: bash
 
-.. code-block:: cpp
+   colcon build --symlink-install
+   source install/setup.bash
 
-   motor2.setMaxSpeed(100);
-   motor3.setMaxSpeed(100);
+Errores comunes
+---------------
 
-4. Conversión general aceleración (RPM/s) → steps/s²
+Error: xacro no encontrado
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-La aceleración en AccelStepper también se define en pasos por segundo cuadrado.
+Mensaje típico:
 
-Si quieres que todas las juntas tengan aceleración similar en el eje final,
-elige una aceleración en RPM por segundo (:math:`RPM/s`) y conviértela:
+.. code-block:: text
 
-.. math::
+   file not found: [Errno 2] No such file or directory: 'xacro'
 
-   a_{steps} = \frac{(RPM/s)\cdot N}{60}
+Solución:
 
-5. setAcceleration recomendado (rampa de 1 segundo)
+.. code-block:: bash
 
-Una elección práctica para "aceleración similar" es:
+   sudo apt install ros-$ROS_DISTRO-xacro
 
-- Llegar de 0 a 15 RPM en ~1 segundo
+También se recomienda usar en el launch:
 
-Eso equivale a:
+.. code-block:: python
 
-.. math::
+   Command([
+       "ros2 run xacro xacro ",
+       xacro_file,
+       " prefix:=r1_"
+   ])
 
-   (RPM/s) = 15
-
-5.1 Junta q1 (NEMA23 + PG47)
-
-.. math::
-
-   a_{q1} = \frac{15 \cdot 18662.4}{60} = 4665.6 \;\approx\; 4666 \;\text{steps/s}^2
-
-.. code-block:: cpp
-
-   motor1.setAcceleration(4666);
-
-5.2 Juntas q2 y q3 (NEMA17)
-
-.. math::
-
-   a_{q2} = a_{q3} = \frac{15 \cdot 400}{60} = 100 \;\text{steps/s}^2
-
-.. code-block:: cpp
-
-   motor2.setAcceleration(100);
-   motor3.setAcceleration(100);
-
-6. Bloque de configuración completo (15 RPM, rampa 1 s)
-
-.. code-block:: cpp
-
-   // --- Pasos por vuelta del eje final ---
-   const float stepsPerRev_q1 = 400.0f * 46.656f; // 18662.4
-   const float stepsPerRev_q2 = 400.0f;           // si 0.9°/paso
-   const float stepsPerRev_q3 = 400.0f;
-
-   // --- Objetivo ---
-   const float rpm_target = 15.0f;
-
-   // --- Velocidad steps/s ---
-   const float v1 = (rpm_target * stepsPerRev_q1) / 60.0f;  // ~4665.6
-   const float v2 = (rpm_target * stepsPerRev_q2) / 60.0f;  // 100
-   const float v3 = (rpm_target * stepsPerRev_q3) / 60.0f;  // 100
-
-   motor1.setMaxSpeed(v1);
-   motor2.setMaxSpeed(v2);
-   motor3.setMaxSpeed(v3);
-
-   // --- Aceleración: llegar a 15 RPM en ~1s (15 RPM/s) ---
-   const float rpm_per_s = 15.0f;
-
-   const float a1 = (rpm_per_s * stepsPerRev_q1) / 60.0f;   // ~4665.6
-   const float a2 = (rpm_per_s * stepsPerRev_q2) / 60.0f;   // 100
-   const float a3 = (rpm_per_s * stepsPerRev_q3) / 60.0f;   // 100
-
-   motor1.setAcceleration(a1);
-   motor2.setAcceleration(a2);
-   motor3.setAcceleration(a3);
-
-   // Recomendado para DM542T (pulso seguro)
-   motor1.setMinPulseWidth(5);
-
-7. Notas prácticas (muy importantes)
-
-- Aunque las ecuaciones igualan velocidad y aceleración en el eje final, la
-  sensación real puede variar por:
-  - carga/inercia distinta en cada junta
-  - fricción y backlash de la reductora
-  - límites de torque y alimentación
-
-- Si alguna junta pierde pasos o vibra, baja primero ``setAcceleration()``
-  (la aceleración suele ser la causa principal).
-
-- Si q2 y q3 no están realmente a 0.9°/paso (microstepping distinto),
-  debes recalcular :math:`N_{q2}` y :math:`N_{q3}`.
-
-Codigos control - MQTT:  
+Error: prefix no definido
 ~~~~~~~~~~~~~~~~~~~~~~~~~
-- ``control_stepper.py`` Envia un mensaje JSON con el delta del angulo que debe mover la junta *q1 o q2*.
-- ``ESP32`` Recibe los mensajes y realiza el movimiento del stepper de cada junta de forma relativa.
 
-.. tabs::
+Mensaje típico:
 
-   .. group-tab:: python
+.. code-block:: text
 
-      Dentro de la carpeta ``mqtt_python`` crear el archivo control_stepper.py
+   error: name 'prefix' is not defined
 
-      .. code:: python
+Solución:
 
-         import paho.mqtt.client as mqtt
-         import json
-         import time
+.. code-block:: xml
 
-         # Configuración del broker
-         BROKER            = "192.168.100.178" # Ip del computador o localhost
-         TOPIC_SUB_SEN     = "ra/sensores"
-         TOPIC_SUB_EST     = "ra/estados"
-         TOPIC_PUB         = "ra/juntas"
-         CLIENT_ID         = "cliente_rm1"
+   <xacro:arg name="prefix" default=""/>
+   <xacro:property name="prefix" value="$(arg prefix)"/>
 
-         # Callback cuando se conecta al broker
-         def on_connect(client, userdata, flags, reason_code, properties):
-            if reason_code == 0:
-               print("Conectado al broker MQTT")
-               client.subscribe(TOPIC_SUB_SEN)
-               client.subscribe(TOPIC_SUB_EST)
+Robots que se mueven juntos
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-            else:
-               print(f"Error de conexión: código {reason_code}")
+Si al mover un robot se mueven ambos, probablemente los dos están usando el
+mismo tópico ``/joint_states``.
 
-         # Callback al recibir un mensaje
-         def on_message(client, userdata, msg):
-            try:
-               mensaje = msg.payload.decode("utf-8")
-               data = json.loads(mensaje)
-               if msg.topic == TOPIC_SUB_SEN:
-                     print("Mensaje recido del Equipo2 Ultrasónico:", data["ultra"])
-               
-               if msg.topic == TOPIC_SUB_EST:
-                     print("Mensaje recido del Equipo2 Estado:", data["Estado"])
+Solución:
 
-            except Exception as e:
-               print("Error procesando mensaje:", e)
+- Usar namespaces diferentes.
+- Remapear ``/joint_states`` a ``joint_states`` dentro de cada namespace.
+- Usar un ``joint_state_publisher_gui`` por robot.
 
-         client = mqtt.Client(callback_api_version=mqtt.CallbackAPIVersion.VERSION2, client_id=CLIENT_ID, protocol=mqtt.MQTTv311)
+Conflictos de TF
+~~~~~~~~~~~~~~~~
 
-         # Asociar funciones de callback
-         client.on_connect = on_connect
-         client.on_message = on_message
+Si RViz muestra errores de TF o un robot se superpone con otro, probablemente
+los links tienen nombres repetidos.
 
-         # Conexión al broker
-         client.connect(BROKER)
+Solución:
 
-         # Iniciar loop en segundo plano
-         client.loop_start()
-
-         # Envío continuo de mensajes cada segundo
-         try:
-            while True:
-               payload = {
-                     "q1": 80,
-                     "q2": 80,
-                     "avanzar": 1
-                     }
-               mensaje = json.dumps(payload)
-               client.publish(TOPIC_PUB, mensaje)
-               #print("Publicado en datos_1:", payload)
-               time.sleep(5)
-
-         except KeyboardInterrupt:
-            print("\n Finalizando conexión MQTT...")
-
-         finally:
-            client.loop_stop()
-            client.disconnect()
-            print(" Desconectado correctamente.")
-
-   .. group-tab:: Esp32 MQTT
-
-      Pestaña 1 del codigo de la ESP32.
-
-      .. code:: cpp
-
-         #include <PubSubClient.h>
-         #include <WiFi.h>
-         #include <ArduinoJson.h>
-         #include <AccelStepper.h>
-
-         // Pines motores paso a paso
-         #define STEP2 18
-         #define DIR2  19
-         #define STEP3 23
-         #define DIR3  22
-
-         // Pines Driver
-         static const int PIN_STEP = 25;  // -> PUL+
-         static const int PIN_DIR  = 27;  // -> DIR+
-
-         // --------------------
-         // Config según tu DIP: 400 pulse/rev (del motor)
-         // Reductora: PG47  46.656:1
-         // --------------------
-
-         static const long PULSES_PER_REV_MOTOR = 400;
-         static const float GEAR_RATIO = 46.656f;
-
-         static const long PULSES_PER_REV_OUT = (long)(PULSES_PER_REV_MOTOR * GEAR_RATIO);
-
-         // Convierte grados del eje de salida a pulsos
-         long outDegreesToPulses(float deg_out) {
-         float pulses = (deg_out / 360.0f) * (float)PULSES_PER_REV_OUT;
-         return lroundf(pulses);
-         }
-
-         AccelStepper motor1(AccelStepper::DRIVER, PIN_STEP, PIN_DIR);
-         AccelStepper motor2(AccelStepper::DRIVER, STEP2, DIR2);  // Q1
-         AccelStepper motor3(AccelStepper::DRIVER, STEP3, DIR3);  // Q2
-
-
-         float gradosPorPaso = 0.9;
-
-         // Variable de Control Alarmar
-         int activar  = 0;
-         int estado   = 0;
-         int ultra    = 0;
-
-         // GPIO de salidad Digital
-         int pin_led   = 2;
-
-         //  Credenciales Wifi
-         const char* ssid = "TU_SSID";
-         const char* password = "TU_CLAVE_WIFI";
-
-         // Credenciales MQTT
-         const char* mqtt_broker = "192.168.100.76";
-         const int mqtt_port     = 1883;
-         const char* cliente     = "rm1_esp32";
-
-         // Temas MQTT Publicar
-         const char* tema_sub     = "ra/juntas";
-         const char* tema_pub_est = "ra/estados";
-         const char* tema_pub_sen = "ra/sensores";
-
-         // Variables de control de tiempo
-         unsigned long lastTime = 0;
-
-         // Creacion del objeto cliente
-         WiFiClient espClient;
-         PubSubClient client(espClient);
-
-         // Tamaño de mensaje JSON
-
-         void setup() {
-         // Setup Serial
-         Serial.begin(115200);
-         // Setup Wifi
-         setup_wifi();
-         // Setup MQTT
-         conexion();
-         // Manejo del rele
-         pinMode(pin_led, OUTPUT);
-
-         // NEMA 23
-         // AccelStepper
-         motor1.setMaxSpeed(4665.6);       // pulsos/seg (ojo: a mayor, más exigente)
-         motor1.setAcceleration(3110);   // pulsos/seg^2
-         motor1.setMinPulseWidth(5);     // us (seguro para DM542T)
-
-         // NEMA 17
-         motor2.setMaxSpeed(99.9);     
-         motor2.setAcceleration(66.7);
-         motor2.setPinsInverted(true, false, false); //
-         motor3.setMaxSpeed(200);
-         motor3.setAcceleration(100);
-
-         // Referencia inicial (si estás arrancando desde "cero")
-         motor1.setCurrentPosition(0);
-         motor2.setCurrentPosition(0);
-         motor3.setCurrentPosition(0);
-         }
-
-         void loop() {
-         Loop_MQTT();
-         motor1.run();
-         motor2.run();
-         motor3.run();
-
-         if (millis() - lastTime >= 100){
-            estado = 1;
-            ultra = ultra+1;
-            envioDatos(tema_pub_est, estado, ultra);
-            envioDatos(tema_pub_sen, estado, ultra);
-            lastTime = millis();
-         }
-         if (activar == 1){
-            digitalWrite(pin_led, HIGH);  // Enciende el LED
-
-            }
-         else {
-            digitalWrite(pin_led, LOW);  // Enciende el LED
-         }
-
-         }
-
-
-   .. group-tab:: conf_mqtt
-   
-      Pestaña 2 del codigo de la ESP32
-
-      .. code:: cpp
-
-         void setup_wifi() {
-         // Conexión Wifi
-         delay(10);
-         Serial.println();
-         Serial.print("Conectando a ");
-         Serial.println(ssid);
-         WiFi.begin(ssid, password);
-         while (WiFi.status() != WL_CONNECTED) {
-            delay(500);
-            Serial.print(".");
-         }
-         Serial.println("");
-         Serial.print("WiFi conectado - Dirección IP del ESP: ");
-         Serial.println(WiFi.localIP());
-         }
-
-         void reconnect() {
-
-            // Reintentos espaciados sin while/delay (connect aún puede bloquear).
-
-            static unsigned long ultimoIntento = 0;
-
-            if (client.connected()) return;
-
-            if (millis() - ultimoIntento < 2000UL) return;
-
-            ultimoIntento = millis();
-
-            if (client.connect(cliente)) {
-
-               Serial.println("MQTT conectado");
-
-               client.subscribe(tema_sub, 1);
-
-            } else {
-
-               Serial.print("Reintento MQTT: estado ");
-
-               Serial.println(client.state());
-
-            }
-
-         }
-
-
-         void conexion() {
-         // Conexión MQTT
-         client.setServer(mqtt_broker, mqtt_port);
-         client.setCallback(callback);
-         }
-
-         void Loop_MQTT() {
-         // Manejo MQTT
-         if (!client.connected()) {
-            reconnect();
-         }
-         client.loop();
-         }
-
-         void envioDatos(const char* mqtt_topic_publicar, int estado, int ultra) {
-         JsonDocument mensaje;
-
-         if (strcmp(mqtt_topic_publicar, tema_pub_est) == 0) {
-            mensaje["estado"]   = estado;
-            String mensaje_json;
-            serializeJson(mensaje, mensaje_json);
-            client.publish(mqtt_topic_publicar, mensaje_json.c_str(), false);
-         }
-
-         if (strcmp(mqtt_topic_publicar, tema_pub_sen) == 0) {
-            mensaje["ultra"]   = ultra;
-            String mensaje_json;
-            serializeJson(mensaje, mensaje_json);
-            client.publish(mqtt_topic_publicar, mensaje_json.c_str(), false);
-         }
-
-
-         }
-
-         void callback(char* topic, byte* payload, unsigned int length) {
-         JsonDocument doc;
-         DeserializationError error = deserializeJson(doc, payload, length);
-
-         if (error) {
-            Serial.print("Error al deserializar JSON: ");
-            Serial.println(error.c_str());
-            return;
-         }
-
-         String topico(topic);
-         if (topico == "ra/juntas") {
-            if (!doc["q1"].isNull() && !doc["q2"].isNull() && !doc["q3"].isNull()) {
-               float q1 = doc["q1"]; // NEMA 23
-               float q2 = doc["q2"]; // NEMA 17
-               float q3 = doc["q3"]; // NEMA 17
-
-               long pasos1 = outDegreesToPulses(q1);
-               int pasos2 = round(q2 / gradosPorPaso);
-               int pasos3 = round(q3 / gradosPorPaso);
-
-               Serial.print("Recibido q1: ");
-               Serial.print(q1);
-               Serial.print(" → pasos: ");
-               Serial.print(pasos1);
-
-
-               Serial.print("Recibido q2: ");
-               Serial.print(q2);
-               Serial.print(" → pasos: ");
-               Serial.print(pasos2);
-
-               Serial.print(" Recibido q3: ");
-               Serial.print(q3);
-               Serial.print(" → pasos: ");
-               Serial.println(pasos3);
-               
-               // Comandos absolutos de posición respecto al cero inicial.
-               // No equivale a homing: se requiere referencia física real.
-               motor1.moveTo(pasos1);
-               // Movimiento NEMA Q2 y Q3
-               motor2.moveTo(pasos2);
-               motor3.moveTo(pasos3);
-            }
-
-            if (!doc["avanzar"].isNull()) {
-               activar = doc["avanzar"];
-            }
-         }
-         }
-
-
-
-ROS2 y el control de stepper
-----------------------------
-
-Con el fin de poder reflejar los movimientos del robot Simulado en RVIZ2 y del
-robot real, se aplica la combinación de los códigos de ``mqtt_bridge`` y
-``urdf_sub``.
-
-Dentro de la carpeta ``mqtt_python``, crear el archivo ``urdf_mqtt```.
-
-.. code:: python
-
-   import rclpy
-   from rclpy.node import Node
-
-   from rclpy.duration import Duration
-
-   from std_msgs.msg import Float32, Int32
-
-   from sensor_msgs.msg import JointState
-
-   import paho.mqtt.client as mqtt
-   import json
-
-   import math
-
-   class MQTTBridge(Node):
-      def __init__(self):
-         super().__init__('mqtt_bridge')
-
-         # Angulos del robot
-         self.real_q1 = 0.0
-         self.real_q2 = 0.0
-         self.real_q3 = 0.0
-
-         self.pub = self.create_publisher( Float32, 'sensor_bateria', 1)
-
-         self.subscription = self.create_subscription(
-               JointState,
-               '/joint_states',
-               self.listener_ros, 1
-               )
-
-         self.last_data = None
-         self.active = True  # control de publicación activa
-         self.last_mqtt_time = self.get_clock().now()
-
-         self.timer = self.create_timer(0.1, self.publish_sensor_data)       # Publicador (10 Hz)
-         self.timer_watchdog = self.create_timer(0.5, self.check_timeout)    # Verificador de tiempo
-
-         self.topic_sub = "ra/sensores"
-         self.topic_pub = "ra/juntas"
-         self.mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-         self.mqtt_client.on_connect = self.on_connect
-         self.mqtt_client.on_message = self.on_message
-         self.mqtt_client.connect("192.168.100.224", 1883, 60)
-         self.mqtt_client.loop_start()
-
-      def listener_ros(self, msg):
-         q1_mov = 0.0
-         q2_mov = 0.0
-         q3_mov = 0.0
-         for i, name in enumerate(msg.name):
-               # Resolucion del stepper 0.9
-               if name == "brazo_joint":
-                  meta = round(math.degrees(msg.position[i]),4)
-                  self.real_q1, q1_mov = self.mover_a_angulo_discreto(name, meta,self.real_q1, paso=0.0192)
-               if name == "antebrazo_joint":
-                  meta = round(math.degrees(msg.position[i]),4)
-                  self.real_q2, q2_mov = self.mover_a_angulo_discreto(name, meta,self.real_q2)
-
-         payload = {
-                     "q1": q1_mov,
-                     "q2": q2_mov,
-                     "q3": 0,
-                  }
-         msg_mqtt = json.dumps(payload)
-         self.mqtt_client.publish(self.topic_pub, msg_mqtt)
-         print("Mensaje Enviado")
-
-      def mover_a_angulo_discreto(self, junta, angulo_objetivo, angulo_actual, paso=0.9):
-         """
-         Calcula el desplazamiento al múltiplo de 'paso' más cercano al ángulo objetivo.
-         Retorna:
-               - el nuevo ángulo corregido (múltiplo de paso)
-               - el desplazamiento angular necesario desde el ángulo actual
-         """
-
-         # Calcula desplazamiento
-         desplazamiento = angulo_objetivo - angulo_actual
-
-         # Redondea el ángulo objetivo al múltiplo más cercano
-         desplazamiento_valido = round(desplazamiento / paso) * paso
-
-         meta_ajustada = angulo_actual + desplazamiento_valido
-
-         self.get_logger().info(f"{junta} Objetivo: {angulo_objetivo} Objetivo ajustado: {meta_ajustada}° (múltiplo de {paso} Desplazamiento desde actual: {desplazamiento_valido:.2f}")
-
-         return round(meta_ajustada,2), round(desplazamiento_valido,2)
-
-
-      def on_connect(self, client, userdata, flags, reason_code, properties):
-         if reason_code == 0:
-               print("Conectado al broker MQTT")
-               client.subscribe(self.topic_sub)
-         else:
-               print(f"Error de conexión: código {reason_code}")
-
-      def on_message(self, client, userdata, msg):
-         try:
-               mensaje = msg.payload.decode("utf-8")
-               data = json.loads(mensaje)
-               if msg.topic == self.topic_sub:
-                  self.last_data = float(data["ultra"])
-                  self.last_mqtt_time = self.get_clock().now()  # Actualiza tiempo del último dato
-                  self.active = True
-         except Exception as e:
-               print("Error procesando mensaje:", e)
-
-      def publish_sensor_data(self):
-         if self.last_data is not None and self.active:
-               ros_msg = Float32()
-               ros_msg.data = self.last_data
-               self.pub.publish(ros_msg)
-               #self.get_logger().info(f"ROS2 publicó: {ros_msg.data}")
-
-      def check_timeout(self):
-         now = self.get_clock().now()
-         if now - self.last_mqtt_time > Duration(seconds=2.0):
-               if self.active:
-                  self.get_logger().warning("No se reciben datos desde MQTT. Se detiene la publicación.")
-               self.active = False
-
-   def main(args=None):
-      rclpy.init(args=args)
-      node = MQTTBridge()
-      try:
-         rclpy.spin(node)
-      except KeyboardInterrupt:
-         pass
-      rclpy.shutdown()
-
-Registrar el codigo en el ``setup.py`` y compilar 
-
-.. code:: bash
-
-   cd ~/ros2_ws
-   colcon build --packages-select mi_pkg_python
-
-Para ejecutar el programa lanzar los archivos:
-
-.. code:: bash
-
-   ros2 launch mi_pkg_python visualizar_rviz.launch.py
-   ros2 run mi_pkg_python urdf_mqtt
+- Agregar ``${prefix}`` a todos los links y joints.
+- Verificar que existan ``r1_base_link`` y ``r2_base_link``.

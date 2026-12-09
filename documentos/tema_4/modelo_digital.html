@@ -22,7 +22,6 @@
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../../_static/copybutton.js?v=f281be69"></script>
       <script src="../../_static/translations.js?v=f85f4cfb"></script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
       <script src="../../_static/tabs.js?v=3030b3cb"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Índice" href="../../genindex.html" />
@@ -76,12 +75,41 @@
 <li class="toctree-l3"><a class="reference internal" href="#tf2">tf2</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#conexion-urdf-steppers">Conexión URDF - Steppers</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#ajuste-de-velocidad-15-rpm-para-3-juntas-nema23-pg47-y-2x-nema17">Ajuste de velocidad 15 RPM para 3 juntas (NEMA23+PG47 y 2x NEMA17)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#codigos-control-mqtt">Codigos control - MQTT:</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#archivos-xacro-en-ros-2">Archivos Xacro en ROS 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#instalacion-de-xacro">Instalación de XACRO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#diferencia-entre-urdf-y-xacro">Diferencia entre URDF y XACRO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#urdf">URDF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#xacro">XACRO</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#ros2-y-el-control-de-stepper">ROS2 y el control de stepper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#conversion-de-urdf-a-xacro">Conversión de URDF a XACRO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#cambiar-la-extension-del-archivo">1. Cambiar la extensión del archivo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#agregar-el-espacio-de-nombres-de-xacro">2. Agregar el espacio de nombres de XACRO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#agregar-un-argumento-para-el-prefijo">3. Agregar un argumento para el prefijo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#agregar-el-prefijo-a-links-y-joints">4. Agregar el prefijo a links y joints</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#probar-el-archivo-xacro">Probar el archivo XACRO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#xacro-en-archivos-launch">XACRO en archivos launch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#multi-robot-con-xacro">Multi-robot con XACRO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#launch-para-dos-robots-iguales">Launch para dos robots iguales</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#explicacion-del-launch">Explicación del launch</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#generacion-de-los-robots">Generación de los robots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#namespaces">Namespaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#joint-states-independientes">Joint states independientes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#transformaciones-fijas-al-mundo">Transformaciones fijas al mundo</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#configuracion-en-rviz2">Configuración en RViz2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#dependencias-en-package-xml">Dependencias en package.xml</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#instalacion-de-archivos-en-setup-py">Instalación de archivos en setup.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#errores-comunes">Errores comunes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#error-xacro-no-encontrado">Error: xacro no encontrado</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#error-prefix-no-definido">Error: prefix no definido</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#robots-que-se-mueven-juntos">Robots que se mueven juntos</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#conflictos-de-tf">Conflictos de TF</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="gemelo_digital.html">Gemelo Digital</a></li>
@@ -539,633 +567,579 @@ archivo package.xml y asegúrate de incluir:</p>
 </div>
 </section>
 </section>
-<section id="conexion-urdf-steppers">
-<h2>Conexión URDF - Steppers<a class="headerlink" href="#conexion-urdf-steppers" title="Link to this heading"></a></h2>
-<p>La arquitectura propuesta contempla el uso de la herramienta de visualización RViz2,
-mediante la cual se manipulan las juntas del robot definidas en un archivo URDF previamente diseñado.
-Los valores de posición de cada junta generados durante el movimiento se envían a una ESP32, encargada
-del control de posición de los actuadores a través de los drivers DM542T y A4988. La comunicación entre ROS 2 y la ESP32 se realiza mediante el protocolo MQTT, y la ejecución del movimiento en los motores paso a paso se gestiona utilizando la librería AccelStepper.</p>
-<section id="ajuste-de-velocidad-15-rpm-para-3-juntas-nema23-pg47-y-2x-nema17">
-<h3>Ajuste de velocidad 15 RPM para 3 juntas (NEMA23+PG47 y 2x NEMA17)<a class="headerlink" href="#ajuste-de-velocidad-15-rpm-para-3-juntas-nema23-pg47-y-2x-nema17" title="Link to this heading"></a></h3>
-<p>Como primer pase se realiza el calculo de <code class="docutils literal notranslate"><span class="pre">setMaxSpeed()</span></code> y <code class="docutils literal notranslate"><span class="pre">setAcceleration()</span></code>
-en AccelStepper para que las 3 juntas giren a la misma velocidad angular
-en el eje final: 15 RPM.</p>
-<p>Se considera el sistema descrito previamente:</p>
+<section id="archivos-xacro-en-ros-2">
+<h2>Archivos Xacro en ROS 2<a class="headerlink" href="#archivos-xacro-en-ros-2" title="Link to this heading"></a></h2>
+<p>En ROS 2, los robots normalmente se describen mediante archivos <strong>URDF</strong>
+(<em>Universal Robot Description Format</em>). El URDF define la estructura del robot:
+links, joints, geometría visual, colisiones e inercias.</p>
+<p>Sin embargo, cuando un robot crece en complejidad o se necesita reutilizar el
+mismo modelo varias veces, escribir todo directamente en URDF se vuelve poco
+práctico.</p>
+<p>Para esto se utiliza <strong>XACRO</strong> (<em>XML Macros</em>), una herramienta que permite
+generar archivos URDF de forma más ordenada, reutilizable y parametrizable.</p>
+<p>La idea principal es:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>XACRO  -&gt;  genera  -&gt;  URDF
+humano               ROS 2
+</pre></div>
+</div>
+<p>Es decir:</p>
 <ul class="simple">
-<li><p><strong>Junta q1</strong>: NEMA23 + driver DM542T + caja reductora PG47 ≈ 46.656:1
-con configuración del driver a 400 pulse/rev (motor).</p></li>
-<li><p><strong>Juntas q2 y q3</strong>: NEMA17, con resolución usada
-en el código: 0.9°/paso, equivalente a 400 pasos/vuelta.</p></li>
-</ul>
-<div class="admonition important">
-<p class="admonition-title">Importante</p>
-<p>AccelStepper usa unidades:
-- <code class="docutils literal notranslate"><span class="pre">setMaxSpeed(steps_per_second)</span></code>
-- <code class="docutils literal notranslate"><span class="pre">setAcceleration(steps_per_second_squared)</span></code></p>
-</div>
-<ol class="arabic simple">
-<li><p>Datos del sistema (pasos por vuelta del eje final)</p></li>
-</ol>
-<p><em>Junta q1 (NEMA23 + PG47)</em></p>
-<p>Configuración:</p>
-<ul class="simple">
-<li><p>Pulsos por vuelta del motor (por microstepping del driver): <span class="math notranslate nohighlight">\(N_{motor}=400\)</span></p></li>
-<li><p>Relación reductora: <span class="math notranslate nohighlight">\(R=46.656\)</span></p></li>
-</ul>
-<p>Pulsos por vuelta del eje de salida:</p>
-<div class="math notranslate nohighlight">
-\[N_{q1} = N_{motor}\cdot R = 400 \cdot 46.656 = 18662.4 \;\approx\; 18662\]</div>
-<p>se obtiene <code class="docutils literal notranslate"><span class="pre">gradosPorPaso</span> <span class="pre">=</span> <span class="pre">0.01929°</span></code></p>
-<p><em>Juntas q2 y q3 (NEMA17 directos)</em></p>
-<p>Considerando la configuración del driver a4988 de 400 pul/rev se obtiene <code class="docutils literal notranslate"><span class="pre">gradosPorPaso</span> <span class="pre">=</span> <span class="pre">0.9°</span></code></p>
-<ol class="arabic simple" start="2">
-<li><p>Conversión general RPM → steps/s</p></li>
-</ol>
-<p>Para cualquier junta con <span class="math notranslate nohighlight">\(N\)</span> pasos/vuelta en el eje final, si se desea una
-velocidad <span class="math notranslate nohighlight">\(RPM\)</span>, la velocidad en pasos/segundo es:</p>
-<div class="math notranslate nohighlight">
-\[v_{steps} = \frac{RPM \cdot N}{60}\]</div>
-<ol class="arabic simple" start="3">
-<li><p>setMaxSpeed para 15 RPM</p></li>
-</ol>
-<p>Junta q1 (NEMA23 + PG47)</p>
-<div class="math notranslate nohighlight">
-\[v_{q1} = \frac{15 \cdot 18662.4}{60} = 4665.6 \;\approx\; 4666 \; \text{steps/s}\]</div>
-<p><strong>Resultado recomendado:</strong></p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">motor1</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="mi">4666</span><span class="p">);</span>
-</pre></div>
-</div>
-<p>Juntas q2 y q3 (NEMA17)</p>
-<div class="math notranslate nohighlight">
-\[v_{q2} = v_{q3} = \frac{15 \cdot 400}{60} = 100 \;\text{steps/s}\]</div>
-<p><strong>Resultado recomendado:</strong></p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">motor2</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
-</pre></div>
-</div>
-<ol class="arabic simple" start="4">
-<li><p>Conversión general aceleración (RPM/s) → steps/s²</p></li>
-</ol>
-<p>La aceleración en AccelStepper también se define en pasos por segundo cuadrado.</p>
-<p>Si quieres que todas las juntas tengan aceleración similar en el eje final,
-elige una aceleración en RPM por segundo (<span class="math notranslate nohighlight">\(RPM/s\)</span>) y conviértela:</p>
-<div class="math notranslate nohighlight">
-\[a_{steps} = \frac{(RPM/s)\cdot N}{60}\]</div>
-<ol class="arabic simple" start="5">
-<li><p>setAcceleration recomendado (rampa de 1 segundo)</p></li>
-</ol>
-<p>Una elección práctica para «aceleración similar» es:</p>
-<ul class="simple">
-<li><p>Llegar de 0 a 15 RPM en ~1 segundo</p></li>
-</ul>
-<p>Eso equivale a:</p>
-<div class="math notranslate nohighlight">
-\[(RPM/s) = 15\]</div>
-<p>5.1 Junta q1 (NEMA23 + PG47)</p>
-<div class="math notranslate nohighlight">
-\[a_{q1} = \frac{15 \cdot 18662.4}{60} = 4665.6 \;\approx\; 4666 \;\text{steps/s}^2\]</div>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">motor1</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="mi">4666</span><span class="p">);</span>
-</pre></div>
-</div>
-<p>5.2 Juntas q2 y q3 (NEMA17)</p>
-<div class="math notranslate nohighlight">
-\[a_{q2} = a_{q3} = \frac{15 \cdot 400}{60} = 100 \;\text{steps/s}^2\]</div>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="n">motor2</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
-</pre></div>
-</div>
-<ol class="arabic simple" start="6">
-<li><p>Bloque de configuración completo (15 RPM, rampa 1 s)</p></li>
-</ol>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="c1">// --- Pasos por vuelta del eje final ---</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">stepsPerRev_q1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">400.0f</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">46.656f</span><span class="p">;</span><span class="w"> </span><span class="c1">// 18662.4</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">stepsPerRev_q2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">400.0f</span><span class="p">;</span><span class="w">           </span><span class="c1">// si 0.9°/paso</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">stepsPerRev_q3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">400.0f</span><span class="p">;</span>
-
-<span class="c1">// --- Objetivo ---</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">rpm_target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">15.0f</span><span class="p">;</span>
-
-<span class="c1">// --- Velocidad steps/s ---</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">v1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rpm_target</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stepsPerRev_q1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">;</span><span class="w">  </span><span class="c1">// ~4665.6</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">v2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rpm_target</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stepsPerRev_q2</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">;</span><span class="w">  </span><span class="c1">// 100</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">v3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rpm_target</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stepsPerRev_q3</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">;</span><span class="w">  </span><span class="c1">// 100</span>
-
-<span class="n">motor1</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="n">v1</span><span class="p">);</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="n">v2</span><span class="p">);</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="n">v3</span><span class="p">);</span>
-
-<span class="c1">// --- Aceleración: llegar a 15 RPM en ~1s (15 RPM/s) ---</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">rpm_per_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">15.0f</span><span class="p">;</span>
-
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">a1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rpm_per_s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stepsPerRev_q1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">;</span><span class="w">   </span><span class="c1">// ~4665.6</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">a2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rpm_per_s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stepsPerRev_q2</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">;</span><span class="w">   </span><span class="c1">// 100</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">a3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">rpm_per_s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">stepsPerRev_q3</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">60.0f</span><span class="p">;</span><span class="w">   </span><span class="c1">// 100</span>
-
-<span class="n">motor1</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="n">a1</span><span class="p">);</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="n">a2</span><span class="p">);</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="n">a3</span><span class="p">);</span>
-
-<span class="c1">// Recomendado para DM542T (pulso seguro)</span>
-<span class="n">motor1</span><span class="p">.</span><span class="n">setMinPulseWidth</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span>
-</pre></div>
-</div>
-<ol class="arabic simple" start="7">
-<li><p>Notas prácticas (muy importantes)</p></li>
-</ol>
-<ul class="simple">
-<li><p>Aunque las ecuaciones igualan velocidad y aceleración en el eje final, la
-sensación real puede variar por:
-- carga/inercia distinta en cada junta
-- fricción y backlash de la reductora
-- límites de torque y alimentación</p></li>
-<li><p>Si alguna junta pierde pasos o vibra, baja primero <code class="docutils literal notranslate"><span class="pre">setAcceleration()</span></code>
-(la aceleración suele ser la causa principal).</p></li>
-<li><p>Si q2 y q3 no están realmente a 0.9°/paso (microstepping distinto),
-debes recalcular <span class="math notranslate nohighlight">\(N_{q2}\)</span> y <span class="math notranslate nohighlight">\(N_{q3}\)</span>.</p></li>
+<li><p><strong>XACRO</strong> es el archivo que editamos nosotros.</p></li>
+<li><p><strong>URDF</strong> es el resultado final que ROS 2 utiliza.</p></li>
 </ul>
 </section>
-<section id="codigos-control-mqtt">
-<h3>Codigos control - MQTT:<a class="headerlink" href="#codigos-control-mqtt" title="Link to this heading"></a></h3>
+<section id="instalacion-de-xacro">
+<h2>Instalación de XACRO<a class="headerlink" href="#instalacion-de-xacro" title="Link to this heading"></a></h2>
+<p>Para usar XACRO en ROS 2, primero se debe instalar el paquete correspondiente
+a la distribución de ROS 2 utilizada.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>ros-<span class="nv">$ROS_DISTRO</span>-xacro
+</pre></div>
+</div>
+<p>Para verificar la instalación:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>which<span class="w"> </span>xacro
+xacro<span class="w"> </span>--version
+</pre></div>
+</div>
+<p>También se puede probar ejecutando:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>xacro<span class="w"> </span>xacro<span class="w"> </span>--version
+</pre></div>
+</div>
+</section>
+<section id="diferencia-entre-urdf-y-xacro">
+<h2>Diferencia entre URDF y XACRO<a class="headerlink" href="#diferencia-entre-urdf-y-xacro" title="Link to this heading"></a></h2>
+<section id="urdf">
+<h3>URDF<a class="headerlink" href="#urdf" title="Link to this heading"></a></h3>
+<p>Un archivo URDF es un archivo XML plano. Define directamente todos los elementos
+del robot.</p>
+<p>Ejemplo simple en URDF:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
+
+<span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"brazo_joint"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"brazo_link"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+<p>El problema aparece cuando se quiere reutilizar el mismo robot varias veces,
+por ejemplo para lanzar dos robots iguales en RViz2. Si ambos robots tienen
+links llamados <code class="docutils literal notranslate"><span class="pre">base_link</span></code> o joints llamados <code class="docutils literal notranslate"><span class="pre">brazo_joint</span></code>, los nombres se
+repiten y se generan conflictos en TF y en <code class="docutils literal notranslate"><span class="pre">joint_states</span></code>.</p>
+</section>
+<section id="xacro">
+<h3>XACRO<a class="headerlink" href="#xacro" title="Link to this heading"></a></h3>
+<p>XACRO permite agregar variables, argumentos y macros.</p>
+<p>Por ejemplo, se puede usar un prefijo:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}base_link"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+<p>De esta manera, el mismo robot puede generarse como:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>r1_base_link
+r2_base_link
+</pre></div>
+</div>
+<p>Esto permite lanzar dos robots iguales sin conflictos de nombres.</p>
+</section>
+</section>
+<section id="conversion-de-urdf-a-xacro">
+<h2>Conversión de URDF a XACRO<a class="headerlink" href="#conversion-de-urdf-a-xacro" title="Link to this heading"></a></h2>
+<p>Para el siguiente ejemplo se usa el archivo urdf_2.zip, dentro del directorio mi_pkg_python crearemos
+el directorio urdf_2.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>urdf_2
+    ├── meshes
+    └── urdf_2.urdf
+</pre></div>
+</div>
+<p>Resultado:</p>
+<p>Para convertir un archivo <code class="docutils literal notranslate"><span class="pre">.urdf</span></code> a <code class="docutils literal notranslate"><span class="pre">.urdf.xacro</span></code> se deben seguir varios
+pasos.</p>
+<section id="cambiar-la-extension-del-archivo">
+<h3>1. Cambiar la extensión del archivo<a class="headerlink" href="#cambiar-la-extension-del-archivo" title="Link to this heading"></a></h3>
+<p>Por ejemplo, si se tiene:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ensamblaje.urdf
+</pre></div>
+</div>
+<p>se puede crear una nueva versión:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>touch ensamblaje.urdf.xacro
+</pre></div>
+</div>
+</section>
+<section id="agregar-el-espacio-de-nombres-de-xacro">
+<h3>2. Agregar el espacio de nombres de XACRO<a class="headerlink" href="#agregar-el-espacio-de-nombres-de-xacro" title="Link to this heading"></a></h3>
+<p>En un URDF normal se suele tener algo como:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;robot</span><span class="w"> </span><span class="na">name=</span><span class="s">"ensamblaje"</span><span class="nt">&gt;</span>
+</pre></div>
+</div>
+<p>En XACRO se debe cambiar por:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;robot</span><span class="w"> </span><span class="na">xmlns:xacro=</span><span class="s">"http://ros.org/wiki/xacro"</span><span class="w"> </span><span class="na">name=</span><span class="s">"ensamblaje"</span><span class="nt">&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="agregar-un-argumento-para-el-prefijo">
+<h3>3. Agregar un argumento para el prefijo<a class="headerlink" href="#agregar-un-argumento-para-el-prefijo" title="Link to this heading"></a></h3>
+<p>Justo después de abrir la etiqueta <code class="docutils literal notranslate"><span class="pre">robot</span></code>, se agrega:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;xacro:arg</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">default=</span><span class="s">""</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;xacro:property</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">value=</span><span class="s">"$(arg prefix)"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+<p>Estas dos líneas son muy importantes.</p>
+<p>La primera línea declara el argumento:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;xacro:arg</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">default=</span><span class="s">""</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+<p>La segunda línea permite usar ese argumento como variable dentro del archivo:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;xacro:property</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">value=</span><span class="s">"$(arg prefix)"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+<p>Si no se agrega la propiedad, puede aparecer el error:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>error: name 'prefix' is not defined
+</pre></div>
+</div>
+</section>
+<section id="agregar-el-prefijo-a-links-y-joints">
+<h3>4. Agregar el prefijo a links y joints<a class="headerlink" href="#agregar-el-prefijo-a-links-y-joints" title="Link to this heading"></a></h3>
+<p>Antes:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
+
+<span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"brazo_joint"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"base_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"brazo_link"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+<p>Después:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}base_link"</span><span class="nt">/&gt;</span>
+
+<span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}brazo_joint"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"${prefix}base_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"${prefix}brazo_link"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+<p>Se debe agregar <code class="docutils literal notranslate"><span class="pre">${prefix}</span></code> en:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">control_stepper.py</span></code> Envia un mensaje JSON con el delta del angulo que debe mover la junta <em>q1 o q2</em>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ESP32</span></code> Recibe los mensajes y realiza el movimiento del stepper de cada junta de forma relativa.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">link</span> <span class="pre">name</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">joint</span> <span class="pre">name</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parent</span> <span class="pre">link</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">child</span> <span class="pre">link</span></code></p></li>
 </ul>
-<div class="sphinx-tabs docutils container">
-<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-1-cHl0aG9u" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-1-cHl0aG9u" name="cHl0aG9u" role="tab" tabindex="0">python</button><button aria-controls="panel-1-RXNwMzIgTVFUVA==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-1-RXNwMzIgTVFUVA==" name="RXNwMzIgTVFUVA==" role="tab" tabindex="-1">Esp32 MQTT</button><button aria-controls="panel-1-Y29uZl9tcXR0" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-1-Y29uZl9tcXR0" name="Y29uZl9tcXR0" role="tab" tabindex="-1">conf_mqtt</button></div><div aria-labelledby="tab-1-cHl0aG9u" class="sphinx-tabs-panel group-tab" id="panel-1-cHl0aG9u" name="cHl0aG9u" role="tabpanel" tabindex="0"><p>Dentro de la carpeta <code class="docutils literal notranslate"><span class="pre">mqtt_python</span></code> crear el archivo control_stepper.py</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">paho.mqtt.client</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mqtt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<p>Ejemplo más completo:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}base_link"</span><span class="nt">/&gt;</span>
 
-<span class="c1"># Configuración del broker</span>
-<span class="n">BROKER</span>            <span class="o">=</span> <span class="s2">"192.168.100.178"</span> <span class="c1"># Ip del computador o localhost</span>
-<span class="n">TOPIC_SUB_SEN</span>     <span class="o">=</span> <span class="s2">"ra/sensores"</span>
-<span class="n">TOPIC_SUB_EST</span>     <span class="o">=</span> <span class="s2">"ra/estados"</span>
-<span class="n">TOPIC_PUB</span>         <span class="o">=</span> <span class="s2">"ra/juntas"</span>
-<span class="n">CLIENT_ID</span>         <span class="o">=</span> <span class="s2">"cliente_rm1"</span>
+<span class="nt">&lt;link</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}brazo_link"</span><span class="nt">/&gt;</span>
 
-<span class="c1"># Callback cuando se conecta al broker</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">on_connect</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">userdata</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">reason_code</span><span class="p">,</span> <span class="n">properties</span><span class="p">):</span>
-   <span class="k">if</span> <span class="n">reason_code</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-      <span class="nb">print</span><span class="p">(</span><span class="s2">"Conectado al broker MQTT"</span><span class="p">)</span>
-      <span class="n">client</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="n">TOPIC_SUB_SEN</span><span class="p">)</span>
-      <span class="n">client</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="n">TOPIC_SUB_EST</span><span class="p">)</span>
-
-   <span class="k">else</span><span class="p">:</span>
-      <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error de conexión: código </span><span class="si">{</span><span class="n">reason_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="c1"># Callback al recibir un mensaje</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">userdata</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>
-   <span class="k">try</span><span class="p">:</span>
-      <span class="n">mensaje</span> <span class="o">=</span> <span class="n">msg</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-      <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">mensaje</span><span class="p">)</span>
-      <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">topic</span> <span class="o">==</span> <span class="n">TOPIC_SUB_SEN</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Mensaje recido del Equipo2 Ultrasónico:"</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"ultra"</span><span class="p">])</span>
-
-      <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">topic</span> <span class="o">==</span> <span class="n">TOPIC_SUB_EST</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Mensaje recido del Equipo2 Estado:"</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"Estado"</span><span class="p">])</span>
-
-   <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-      <span class="nb">print</span><span class="p">(</span><span class="s2">"Error procesando mensaje:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
-
-<span class="n">client</span> <span class="o">=</span> <span class="n">mqtt</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span><span class="n">callback_api_version</span><span class="o">=</span><span class="n">mqtt</span><span class="o">.</span><span class="n">CallbackAPIVersion</span><span class="o">.</span><span class="n">VERSION2</span><span class="p">,</span> <span class="n">client_id</span><span class="o">=</span><span class="n">CLIENT_ID</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="n">mqtt</span><span class="o">.</span><span class="n">MQTTv311</span><span class="p">)</span>
-
-<span class="c1"># Asociar funciones de callback</span>
-<span class="n">client</span><span class="o">.</span><span class="n">on_connect</span> <span class="o">=</span> <span class="n">on_connect</span>
-<span class="n">client</span><span class="o">.</span><span class="n">on_message</span> <span class="o">=</span> <span class="n">on_message</span>
-
-<span class="c1"># Conexión al broker</span>
-<span class="n">client</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">BROKER</span><span class="p">)</span>
-
-<span class="c1"># Iniciar loop en segundo plano</span>
-<span class="n">client</span><span class="o">.</span><span class="n">loop_start</span><span class="p">()</span>
-
-<span class="c1"># Envío continuo de mensajes cada segundo</span>
-<span class="k">try</span><span class="p">:</span>
-   <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-      <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"q1"</span><span class="p">:</span> <span class="mi">80</span><span class="p">,</span>
-            <span class="s2">"q2"</span><span class="p">:</span> <span class="mi">80</span><span class="p">,</span>
-            <span class="s2">"avanzar"</span><span class="p">:</span> <span class="mi">1</span>
-            <span class="p">}</span>
-      <span class="n">mensaje</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
-      <span class="n">client</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">TOPIC_PUB</span><span class="p">,</span> <span class="n">mensaje</span><span class="p">)</span>
-      <span class="c1">#print("Publicado en datos_1:", payload)</span>
-      <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-
-<span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
-   <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2"> Finalizando conexión MQTT..."</span><span class="p">)</span>
-
-<span class="k">finally</span><span class="p">:</span>
-   <span class="n">client</span><span class="o">.</span><span class="n">loop_stop</span><span class="p">()</span>
-   <span class="n">client</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>
-   <span class="nb">print</span><span class="p">(</span><span class="s2">" Desconectado correctamente."</span><span class="p">)</span>
+<span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"${prefix}brazo_joint"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;origin</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 0 0"</span><span class="w"> </span><span class="na">rpy=</span><span class="s">"0 0 0"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;parent</span><span class="w"> </span><span class="na">link=</span><span class="s">"${prefix}base_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;child</span><span class="w"> </span><span class="na">link=</span><span class="s">"${prefix}brazo_link"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;axis</span><span class="w"> </span><span class="na">xyz=</span><span class="s">"0 0 1"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-2.95"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"2.95"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"5.0"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1.57"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-1-RXNwMzIgTVFUVA==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-1-RXNwMzIgTVFUVA==" name="RXNwMzIgTVFUVA==" role="tabpanel" tabindex="0"><p>Pestaña 1 del codigo de la ESP32.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;PubSubClient.h&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;WiFi.h&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ArduinoJson.h&gt;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;AccelStepper.h&gt;</span>
-
-<span class="c1">// Pines motores paso a paso</span>
-<span class="cp">#define STEP2 18</span>
-<span class="cp">#define DIR2  19</span>
-<span class="cp">#define STEP3 23</span>
-<span class="cp">#define DIR3  22</span>
-
-<span class="c1">// Pines Driver</span>
-<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">PIN_STEP</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">25</span><span class="p">;</span><span class="w">  </span><span class="c1">// -&gt; PUL+</span>
-<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">PIN_DIR</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">27</span><span class="p">;</span><span class="w">  </span><span class="c1">// -&gt; DIR+</span>
-
-<span class="c1">// --------------------</span>
-<span class="c1">// Config según tu DIP: 400 pulse/rev (del motor)</span>
-<span class="c1">// Reductora: PG47  46.656:1</span>
-<span class="c1">// --------------------</span>
-
-<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">PULSES_PER_REV_MOTOR</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">400</span><span class="p">;</span>
-<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">GEAR_RATIO</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">46.656f</span><span class="p">;</span>
-
-<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">PULSES_PER_REV_OUT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">long</span><span class="p">)(</span><span class="n">PULSES_PER_REV_MOTOR</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">GEAR_RATIO</span><span class="p">);</span>
-
-<span class="c1">// Convierte grados del eje de salida a pulsos</span>
-<span class="kt">long</span><span class="w"> </span><span class="nf">outDegreesToPulses</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">deg_out</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="kt">float</span><span class="w"> </span><span class="n">pulses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">deg_out</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">360.0f</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">PULSES_PER_REV_OUT</span><span class="p">;</span>
-<span class="k">return</span><span class="w"> </span><span class="n">lroundf</span><span class="p">(</span><span class="n">pulses</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="n">AccelStepper</span><span class="w"> </span><span class="nf">motor1</span><span class="p">(</span><span class="n">AccelStepper</span><span class="o">::</span><span class="n">DRIVER</span><span class="p">,</span><span class="w"> </span><span class="n">PIN_STEP</span><span class="p">,</span><span class="w"> </span><span class="n">PIN_DIR</span><span class="p">);</span>
-<span class="n">AccelStepper</span><span class="w"> </span><span class="nf">motor2</span><span class="p">(</span><span class="n">AccelStepper</span><span class="o">::</span><span class="n">DRIVER</span><span class="p">,</span><span class="w"> </span><span class="n">STEP2</span><span class="p">,</span><span class="w"> </span><span class="n">DIR2</span><span class="p">);</span><span class="w">  </span><span class="c1">// Q1</span>
-<span class="n">AccelStepper</span><span class="w"> </span><span class="nf">motor3</span><span class="p">(</span><span class="n">AccelStepper</span><span class="o">::</span><span class="n">DRIVER</span><span class="p">,</span><span class="w"> </span><span class="n">STEP3</span><span class="p">,</span><span class="w"> </span><span class="n">DIR3</span><span class="p">);</span><span class="w">  </span><span class="c1">// Q2</span>
-
-
-<span class="kt">float</span><span class="w"> </span><span class="n">gradosPorPaso</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.9</span><span class="p">;</span>
-
-<span class="c1">// Variable de Control Alarmar</span>
-<span class="kt">int</span><span class="w"> </span><span class="n">activar</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="kt">int</span><span class="w"> </span><span class="n">estado</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="kt">int</span><span class="w"> </span><span class="n">ultra</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-
-<span class="c1">// GPIO de salidad Digital</span>
-<span class="kt">int</span><span class="w"> </span><span class="n">pin_led</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
-
-<span class="c1">//  Credenciales Wifi</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ssid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"TU_SSID"</span><span class="p">;</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"TU_CLAVE_WIFI"</span><span class="p">;</span>
-
-<span class="c1">// Credenciales MQTT</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">mqtt_broker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"192.168.100.76"</span><span class="p">;</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">mqtt_port</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mi">1883</span><span class="p">;</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">cliente</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s">"rm1_esp32"</span><span class="p">;</span>
-
-<span class="c1">// Temas MQTT Publicar</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">tema_sub</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s">"ra/juntas"</span><span class="p">;</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">tema_pub_est</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ra/estados"</span><span class="p">;</span>
-<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">tema_pub_sen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ra/sensores"</span><span class="p">;</span>
-
-<span class="c1">// Variables de control de tiempo</span>
-<span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">lastTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-
-<span class="c1">// Creacion del objeto cliente</span>
-<span class="n">WiFiClient</span><span class="w"> </span><span class="n">espClient</span><span class="p">;</span>
-<span class="n">PubSubClient</span><span class="w"> </span><span class="nf">client</span><span class="p">(</span><span class="n">espClient</span><span class="p">);</span>
-
-<span class="c1">// Tamaño de mensaje JSON</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="c1">// Setup Serial</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">begin</span><span class="p">(</span><span class="mi">115200</span><span class="p">);</span>
-<span class="c1">// Setup Wifi</span>
-<span class="n">setup_wifi</span><span class="p">();</span>
-<span class="c1">// Setup MQTT</span>
-<span class="n">conexion</span><span class="p">();</span>
-<span class="c1">// Manejo del rele</span>
-<span class="n">pinMode</span><span class="p">(</span><span class="n">pin_led</span><span class="p">,</span><span class="w"> </span><span class="n">OUTPUT</span><span class="p">);</span>
-
-<span class="c1">// NEMA 23</span>
-<span class="c1">// AccelStepper</span>
-<span class="n">motor1</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="mf">4665.6</span><span class="p">);</span><span class="w">       </span><span class="c1">// pulsos/seg (ojo: a mayor, más exigente)</span>
-<span class="n">motor1</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="mi">3110</span><span class="p">);</span><span class="w">   </span><span class="c1">// pulsos/seg^2</span>
-<span class="n">motor1</span><span class="p">.</span><span class="n">setMinPulseWidth</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w">     </span><span class="c1">// us (seguro para DM542T)</span>
-
-<span class="c1">// NEMA 17</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="mf">99.9</span><span class="p">);</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="mf">66.7</span><span class="p">);</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">setPinsInverted</span><span class="p">(</span><span class="nb">true</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span><span class="w"> </span><span class="c1">//</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setMaxSpeed</span><span class="p">(</span><span class="mi">200</span><span class="p">);</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setAcceleration</span><span class="p">(</span><span class="mi">100</span><span class="p">);</span>
-
-<span class="c1">// Referencia inicial (si estás arrancando desde "cero")</span>
-<span class="n">motor1</span><span class="p">.</span><span class="n">setCurrentPosition</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">setCurrentPosition</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">setCurrentPosition</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="n">Loop_MQTT</span><span class="p">();</span>
-<span class="n">motor1</span><span class="p">.</span><span class="n">run</span><span class="p">();</span>
-<span class="n">motor2</span><span class="p">.</span><span class="n">run</span><span class="p">();</span>
-<span class="n">motor3</span><span class="p">.</span><span class="n">run</span><span class="p">();</span>
-
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">millis</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lastTime</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">100</span><span class="p">){</span>
-<span class="w">   </span><span class="n">estado</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
-<span class="w">   </span><span class="n">ultra</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ultra</span><span class="o">+</span><span class="mi">1</span><span class="p">;</span>
-<span class="w">   </span><span class="n">envioDatos</span><span class="p">(</span><span class="n">tema_pub_est</span><span class="p">,</span><span class="w"> </span><span class="n">estado</span><span class="p">,</span><span class="w"> </span><span class="n">ultra</span><span class="p">);</span>
-<span class="w">   </span><span class="n">envioDatos</span><span class="p">(</span><span class="n">tema_pub_sen</span><span class="p">,</span><span class="w"> </span><span class="n">estado</span><span class="p">,</span><span class="w"> </span><span class="n">ultra</span><span class="p">);</span>
-<span class="w">   </span><span class="n">lastTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">millis</span><span class="p">();</span>
-<span class="p">}</span>
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">activar</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">){</span>
-<span class="w">   </span><span class="n">digitalWrite</span><span class="p">(</span><span class="n">pin_led</span><span class="p">,</span><span class="w"> </span><span class="n">HIGH</span><span class="p">);</span><span class="w">  </span><span class="c1">// Enciende el LED</span>
-
-<span class="w">   </span><span class="p">}</span>
-<span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="n">digitalWrite</span><span class="p">(</span><span class="n">pin_led</span><span class="p">,</span><span class="w"> </span><span class="n">LOW</span><span class="p">);</span><span class="w">  </span><span class="c1">// Enciende el LED</span>
-<span class="p">}</span>
-
-<span class="p">}</span>
+<p>Importante:</p>
+<p>Los archivos STL o DAE normalmente no necesitan prefijo, porque son archivos
+compartidos por ambos robots.</p>
+<p>Ejemplo:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://mi_pkg_python/urdf_2/meshes/base_link.STL"</span><span class="nt">/&gt;</span>
 </pre></div>
 </div>
-</div><div aria-labelledby="tab-1-Y29uZl9tcXR0" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-1-Y29uZl9tcXR0" name="Y29uZl9tcXR0" role="tabpanel" tabindex="0"><p>Pestaña 2 del codigo de la ESP32</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">setup_wifi</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="c1">// Conexión Wifi</span>
-<span class="n">delay</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">();</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Conectando a "</span><span class="p">);</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">ssid</span><span class="p">);</span>
-<span class="n">WiFi</span><span class="p">.</span><span class="n">begin</span><span class="p">(</span><span class="n">ssid</span><span class="p">,</span><span class="w"> </span><span class="n">password</span><span class="p">);</span>
-<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">WiFi</span><span class="p">.</span><span class="n">status</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">WL_CONNECTED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="n">delay</span><span class="p">(</span><span class="mi">500</span><span class="p">);</span>
-<span class="w">   </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"."</span><span class="p">);</span>
-<span class="p">}</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"WiFi conectado - Dirección IP del ESP: "</span><span class="p">);</span>
-<span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">WiFi</span><span class="p">.</span><span class="n">localIP</span><span class="p">());</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">reconnect</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-
-<span class="w">   </span><span class="c1">// Reintentos espaciados sin while/delay (connect aún puede bloquear).</span>
-
-<span class="w">   </span><span class="k">static</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">ultimoIntento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-
-<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">client</span><span class="p">.</span><span class="n">connected</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
-
-<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">millis</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">ultimoIntento</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">2000UL</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
-
-<span class="w">   </span><span class="n">ultimoIntento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">millis</span><span class="p">();</span>
-
-<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">client</span><span class="p">.</span><span class="n">connect</span><span class="p">(</span><span class="n">cliente</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">"MQTT conectado"</span><span class="p">);</span>
-
-<span class="w">      </span><span class="n">client</span><span class="p">.</span><span class="n">subscribe</span><span class="p">(</span><span class="n">tema_sub</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
-
-<span class="w">   </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Reintento MQTT: estado "</span><span class="p">);</span>
-
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">client</span><span class="p">.</span><span class="n">state</span><span class="p">());</span>
-
-<span class="w">   </span><span class="p">}</span>
-
-<span class="p">}</span>
-
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">conexion</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="c1">// Conexión MQTT</span>
-<span class="n">client</span><span class="p">.</span><span class="n">setServer</span><span class="p">(</span><span class="n">mqtt_broker</span><span class="p">,</span><span class="w"> </span><span class="n">mqtt_port</span><span class="p">);</span>
-<span class="n">client</span><span class="p">.</span><span class="n">setCallback</span><span class="p">(</span><span class="n">callback</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">Loop_MQTT</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="c1">// Manejo MQTT</span>
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">client</span><span class="p">.</span><span class="n">connected</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="n">reconnect</span><span class="p">();</span>
-<span class="p">}</span>
-<span class="n">client</span><span class="p">.</span><span class="n">loop</span><span class="p">();</span>
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">envioDatos</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">mqtt_topic_publicar</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">estado</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ultra</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="n">JsonDocument</span><span class="w"> </span><span class="n">mensaje</span><span class="p">;</span>
-
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">mqtt_topic_publicar</span><span class="p">,</span><span class="w"> </span><span class="n">tema_pub_est</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="n">mensaje</span><span class="p">[</span><span class="s">"estado"</span><span class="p">]</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">estado</span><span class="p">;</span>
-<span class="w">   </span><span class="n">String</span><span class="w"> </span><span class="n">mensaje_json</span><span class="p">;</span>
-<span class="w">   </span><span class="n">serializeJson</span><span class="p">(</span><span class="n">mensaje</span><span class="p">,</span><span class="w"> </span><span class="n">mensaje_json</span><span class="p">);</span>
-<span class="w">   </span><span class="n">client</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="n">mqtt_topic_publicar</span><span class="p">,</span><span class="w"> </span><span class="n">mensaje_json</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span>
-<span class="p">}</span>
-
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">mqtt_topic_publicar</span><span class="p">,</span><span class="w"> </span><span class="n">tema_pub_sen</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="n">mensaje</span><span class="p">[</span><span class="s">"ultra"</span><span class="p">]</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">ultra</span><span class="p">;</span>
-<span class="w">   </span><span class="n">String</span><span class="w"> </span><span class="n">mensaje_json</span><span class="p">;</span>
-<span class="w">   </span><span class="n">serializeJson</span><span class="p">(</span><span class="n">mensaje</span><span class="p">,</span><span class="w"> </span><span class="n">mensaje_json</span><span class="p">);</span>
-<span class="w">   </span><span class="n">client</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="n">mqtt_topic_publicar</span><span class="p">,</span><span class="w"> </span><span class="n">mensaje_json</span><span class="p">.</span><span class="n">c_str</span><span class="p">(),</span><span class="w"> </span><span class="nb">false</span><span class="p">);</span>
-<span class="p">}</span>
-
-
-<span class="p">}</span>
-
-<span class="kt">void</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">topic</span><span class="p">,</span><span class="w"> </span><span class="kt">byte</span><span class="o">*</span><span class="w"> </span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="n">JsonDocument</span><span class="w"> </span><span class="n">doc</span><span class="p">;</span>
-<span class="n">DeserializationError</span><span class="w"> </span><span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">deserializeJson</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span><span class="w"> </span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="n">length</span><span class="p">);</span>
-
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Error al deserializar JSON: "</span><span class="p">);</span>
-<span class="w">   </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">error</span><span class="p">.</span><span class="n">c_str</span><span class="p">());</span>
-<span class="w">   </span><span class="k">return</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="n">String</span><span class="w"> </span><span class="n">topico</span><span class="p">(</span><span class="n">topic</span><span class="p">);</span>
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">topico</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"ra/juntas"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">doc</span><span class="p">[</span><span class="s">"q1"</span><span class="p">].</span><span class="n">isNull</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">doc</span><span class="p">[</span><span class="s">"q2"</span><span class="p">].</span><span class="n">isNull</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">doc</span><span class="p">[</span><span class="s">"q3"</span><span class="p">].</span><span class="n">isNull</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="kt">float</span><span class="w"> </span><span class="n">q1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">[</span><span class="s">"q1"</span><span class="p">];</span><span class="w"> </span><span class="c1">// NEMA 23</span>
-<span class="w">      </span><span class="kt">float</span><span class="w"> </span><span class="n">q2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">[</span><span class="s">"q2"</span><span class="p">];</span><span class="w"> </span><span class="c1">// NEMA 17</span>
-<span class="w">      </span><span class="kt">float</span><span class="w"> </span><span class="n">q3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">[</span><span class="s">"q3"</span><span class="p">];</span><span class="w"> </span><span class="c1">// NEMA 17</span>
-
-<span class="w">      </span><span class="kt">long</span><span class="w"> </span><span class="n">pasos1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">outDegreesToPulses</span><span class="p">(</span><span class="n">q1</span><span class="p">);</span>
-<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">pasos2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">q2</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">gradosPorPaso</span><span class="p">);</span>
-<span class="w">      </span><span class="kt">int</span><span class="w"> </span><span class="n">pasos3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">round</span><span class="p">(</span><span class="n">q3</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">gradosPorPaso</span><span class="p">);</span>
-
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Recibido q1: "</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">q1</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">" → pasos: "</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">pasos1</span><span class="p">);</span>
-
-
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Recibido q2: "</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">q2</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">" → pasos: "</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">pasos2</span><span class="p">);</span>
-
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">" Recibido q3: "</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">q3</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">" → pasos: "</span><span class="p">);</span>
-<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">pasos3</span><span class="p">);</span>
-
-<span class="w">      </span><span class="c1">// Comandos absolutos de posición respecto al cero inicial.</span>
-<span class="w">      </span><span class="c1">// No equivale a homing: se requiere referencia física real.</span>
-<span class="w">      </span><span class="n">motor1</span><span class="p">.</span><span class="n">moveTo</span><span class="p">(</span><span class="n">pasos1</span><span class="p">);</span>
-<span class="w">      </span><span class="c1">// Movimiento NEMA Q2 y Q3</span>
-<span class="w">      </span><span class="n">motor2</span><span class="p">.</span><span class="n">moveTo</span><span class="p">(</span><span class="n">pasos2</span><span class="p">);</span>
-<span class="w">      </span><span class="n">motor3</span><span class="p">.</span><span class="n">moveTo</span><span class="p">(</span><span class="n">pasos3</span><span class="p">);</span>
-<span class="w">   </span><span class="p">}</span>
-
-<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">doc</span><span class="p">[</span><span class="s">"avanzar"</span><span class="p">].</span><span class="n">isNull</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="n">activar</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">[</span><span class="s">"avanzar"</span><span class="p">];</span>
-<span class="w">   </span><span class="p">}</span>
-<span class="p">}</span>
-<span class="p">}</span>
-</pre></div>
-</div>
-</div></div>
+<p>Esto puede mantenerse igual.</p>
 </section>
 </section>
-<section id="ros2-y-el-control-de-stepper">
-<h2>ROS2 y el control de stepper<a class="headerlink" href="#ros2-y-el-control-de-stepper" title="Link to this heading"></a></h2>
-<p>Con el fin de poder reflejar los movimientos del robot Simulado en RVIZ2 y del
-robot real, se aplica la combinación de los códigos de <code class="docutils literal notranslate"><span class="pre">mqtt_bridge</span></code> y
-<code class="docutils literal notranslate"><span class="pre">urdf_sub</span></code>.</p>
-<p>Dentro de la carpeta <code class="docutils literal notranslate"><span class="pre">mqtt_python</span></code>, crear el archivo <code class="docutils literal notranslate"><span class="pre">urdf_mqtt`</span></code>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.duration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Duration</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">std_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Float32</span><span class="p">,</span> <span class="n">Int32</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">sensor_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">JointState</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">paho.mqtt.client</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mqtt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-
-<span class="k">class</span><span class="w"> </span><span class="nc">MQTTBridge</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
-   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-      <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s1">'mqtt_bridge'</span><span class="p">)</span>
-
-      <span class="c1"># Angulos del robot</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">real_q1</span> <span class="o">=</span> <span class="mf">0.0</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">real_q2</span> <span class="o">=</span> <span class="mf">0.0</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">real_q3</span> <span class="o">=</span> <span class="mf">0.0</span>
-
-      <span class="bp">self</span><span class="o">.</span><span class="n">pub</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span> <span class="n">Float32</span><span class="p">,</span> <span class="s1">'sensor_bateria'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
-
-      <span class="bp">self</span><span class="o">.</span><span class="n">subscription</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span>
-            <span class="n">JointState</span><span class="p">,</span>
-            <span class="s1">'/joint_states'</span><span class="p">,</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">listener_ros</span><span class="p">,</span> <span class="mi">1</span>
-            <span class="p">)</span>
-
-      <span class="bp">self</span><span class="o">.</span><span class="n">last_data</span> <span class="o">=</span> <span class="kc">None</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># control de publicación activa</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">last_mqtt_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
-
-      <span class="bp">self</span><span class="o">.</span><span class="n">timer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">publish_sensor_data</span><span class="p">)</span>       <span class="c1"># Publicador (10 Hz)</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">timer_watchdog</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_timeout</span><span class="p">)</span>    <span class="c1"># Verificador de tiempo</span>
-
-      <span class="bp">self</span><span class="o">.</span><span class="n">topic_sub</span> <span class="o">=</span> <span class="s2">"ra/sensores"</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">topic_pub</span> <span class="o">=</span> <span class="s2">"ra/juntas"</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">mqtt_client</span> <span class="o">=</span> <span class="n">mqtt</span><span class="o">.</span><span class="n">Client</span><span class="p">(</span><span class="n">mqtt</span><span class="o">.</span><span class="n">CallbackAPIVersion</span><span class="o">.</span><span class="n">VERSION2</span><span class="p">)</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">mqtt_client</span><span class="o">.</span><span class="n">on_connect</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_connect</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">mqtt_client</span><span class="o">.</span><span class="n">on_message</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">on_message</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">mqtt_client</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"192.168.100.224"</span><span class="p">,</span> <span class="mi">1883</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">mqtt_client</span><span class="o">.</span><span class="n">loop_start</span><span class="p">()</span>
-
-   <span class="k">def</span><span class="w"> </span><span class="nf">listener_ros</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>
-      <span class="n">q1_mov</span> <span class="o">=</span> <span class="mf">0.0</span>
-      <span class="n">q2_mov</span> <span class="o">=</span> <span class="mf">0.0</span>
-      <span class="n">q3_mov</span> <span class="o">=</span> <span class="mf">0.0</span>
-      <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
-            <span class="c1"># Resolucion del stepper 0.9</span>
-            <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"brazo_joint"</span><span class="p">:</span>
-               <span class="n">meta</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">position</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span><span class="mi">4</span><span class="p">)</span>
-               <span class="bp">self</span><span class="o">.</span><span class="n">real_q1</span><span class="p">,</span> <span class="n">q1_mov</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mover_a_angulo_discreto</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">meta</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">real_q1</span><span class="p">,</span> <span class="n">paso</span><span class="o">=</span><span class="mf">0.0192</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"antebrazo_joint"</span><span class="p">:</span>
-               <span class="n">meta</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">position</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span><span class="mi">4</span><span class="p">)</span>
-               <span class="bp">self</span><span class="o">.</span><span class="n">real_q2</span><span class="p">,</span> <span class="n">q2_mov</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">mover_a_angulo_discreto</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">meta</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">real_q2</span><span class="p">)</span>
-
-      <span class="n">payload</span> <span class="o">=</span> <span class="p">{</span>
-                  <span class="s2">"q1"</span><span class="p">:</span> <span class="n">q1_mov</span><span class="p">,</span>
-                  <span class="s2">"q2"</span><span class="p">:</span> <span class="n">q2_mov</span><span class="p">,</span>
-                  <span class="s2">"q3"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-               <span class="p">}</span>
-      <span class="n">msg_mqtt</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">mqtt_client</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">topic_pub</span><span class="p">,</span> <span class="n">msg_mqtt</span><span class="p">)</span>
-      <span class="nb">print</span><span class="p">(</span><span class="s2">"Mensaje Enviado"</span><span class="p">)</span>
-
-   <span class="k">def</span><span class="w"> </span><span class="nf">mover_a_angulo_discreto</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">junta</span><span class="p">,</span> <span class="n">angulo_objetivo</span><span class="p">,</span> <span class="n">angulo_actual</span><span class="p">,</span> <span class="n">paso</span><span class="o">=</span><span class="mf">0.9</span><span class="p">):</span>
-<span class="w">      </span><span class="sd">"""</span>
-<span class="sd">      Calcula el desplazamiento al múltiplo de 'paso' más cercano al ángulo objetivo.</span>
-<span class="sd">      Retorna:</span>
-<span class="sd">            - el nuevo ángulo corregido (múltiplo de paso)</span>
-<span class="sd">            - el desplazamiento angular necesario desde el ángulo actual</span>
-<span class="sd">      """</span>
-
-      <span class="c1"># Calcula desplazamiento</span>
-      <span class="n">desplazamiento</span> <span class="o">=</span> <span class="n">angulo_objetivo</span> <span class="o">-</span> <span class="n">angulo_actual</span>
-
-      <span class="c1"># Redondea el ángulo objetivo al múltiplo más cercano</span>
-      <span class="n">desplazamiento_valido</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">desplazamiento</span> <span class="o">/</span> <span class="n">paso</span><span class="p">)</span> <span class="o">*</span> <span class="n">paso</span>
-
-      <span class="n">meta_ajustada</span> <span class="o">=</span> <span class="n">angulo_actual</span> <span class="o">+</span> <span class="n">desplazamiento_valido</span>
-
-      <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">junta</span><span class="si">}</span><span class="s2"> Objetivo: </span><span class="si">{</span><span class="n">angulo_objetivo</span><span class="si">}</span><span class="s2"> Objetivo ajustado: </span><span class="si">{</span><span class="n">meta_ajustada</span><span class="si">}</span><span class="s2">° (múltiplo de </span><span class="si">{</span><span class="n">paso</span><span class="si">}</span><span class="s2"> Desplazamiento desde actual: </span><span class="si">{</span><span class="n">desplazamiento_valido</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-      <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">meta_ajustada</span><span class="p">,</span><span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">desplazamiento_valido</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
-
-
-   <span class="k">def</span><span class="w"> </span><span class="nf">on_connect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">client</span><span class="p">,</span> <span class="n">userdata</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">reason_code</span><span class="p">,</span> <span class="n">properties</span><span class="p">):</span>
-      <span class="k">if</span> <span class="n">reason_code</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Conectado al broker MQTT"</span><span class="p">)</span>
-            <span class="n">client</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">topic_sub</span><span class="p">)</span>
-      <span class="k">else</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error de conexión: código </span><span class="si">{</span><span class="n">reason_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-   <span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">client</span><span class="p">,</span> <span class="n">userdata</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>
-      <span class="k">try</span><span class="p">:</span>
-            <span class="n">mensaje</span> <span class="o">=</span> <span class="n">msg</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)</span>
-            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">mensaje</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">msg</span><span class="o">.</span><span class="n">topic</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">topic_sub</span><span class="p">:</span>
-               <span class="bp">self</span><span class="o">.</span><span class="n">last_data</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"ultra"</span><span class="p">])</span>
-               <span class="bp">self</span><span class="o">.</span><span class="n">last_mqtt_time</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>  <span class="c1"># Actualiza tiempo del último dato</span>
-               <span class="bp">self</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">True</span>
-      <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"Error procesando mensaje:"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
-
-   <span class="k">def</span><span class="w"> </span><span class="nf">publish_sensor_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-      <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">active</span><span class="p">:</span>
-            <span class="n">ros_msg</span> <span class="o">=</span> <span class="n">Float32</span><span class="p">()</span>
-            <span class="n">ros_msg</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_data</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">pub</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">ros_msg</span><span class="p">)</span>
-            <span class="c1">#self.get_logger().info(f"ROS2 publicó: {ros_msg.data}")</span>
-
-   <span class="k">def</span><span class="w"> </span><span class="nf">check_timeout</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-      <span class="n">now</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
-      <span class="k">if</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_mqtt_time</span> <span class="o">&gt;</span> <span class="n">Duration</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mf">2.0</span><span class="p">):</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">active</span><span class="p">:</span>
-               <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No se reciben datos desde MQTT. Se detiene la publicación."</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">active</span> <span class="o">=</span> <span class="kc">False</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">args</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-   <span class="n">rclpy</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">)</span>
-   <span class="n">node</span> <span class="o">=</span> <span class="n">MQTTBridge</span><span class="p">()</span>
-   <span class="k">try</span><span class="p">:</span>
-      <span class="n">rclpy</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
-   <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
-      <span class="k">pass</span>
-   <span class="n">rclpy</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+<section id="probar-el-archivo-xacro">
+<h2>Probar el archivo XACRO<a class="headerlink" href="#probar-el-archivo-xacro" title="Link to this heading"></a></h2>
+<p>Antes de usar el archivo XACRO en un launch, es recomendable probarlo desde la
+terminal.</p>
+<p>Ejemplo:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>xacro<span class="w"> </span>xacro<span class="w"> </span>src/mi_pkg_python/urdf/ensamblaje.urdf.xacro<span class="w"> </span>prefix:<span class="o">=</span>r1_
 </pre></div>
 </div>
-<p>Registrar el codigo en el <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> y compilar</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/ros2_ws
-colcon<span class="w"> </span>build<span class="w"> </span>--packages-select<span class="w"> </span>mi_pkg_python
+<p>También se puede generar un URDF temporal:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>xacro<span class="w"> </span>xacro<span class="w"> </span>src/mi_pkg_python/urdf/ensamblaje.urdf.xacro<span class="w"> </span>prefix:<span class="o">=</span>r1_<span class="w"> </span>&gt;<span class="w"> </span>/tmp/robot_r1.urdf
 </pre></div>
 </div>
-<p>Para ejecutar el programa lanzar los archivos:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>mi_pkg_python<span class="w"> </span>visualizar_rviz.launch.py
-ros2<span class="w"> </span>run<span class="w"> </span>mi_pkg_python<span class="w"> </span>urdf_mqtt
+<p>Si no aparece ningún error, el archivo XACRO está correctamente definido.</p>
+</section>
+<section id="xacro-en-archivos-launch">
+<h2>XACRO en archivos launch<a class="headerlink" href="#xacro-en-archivos-launch" title="Link to this heading"></a></h2>
+<p>En ROS 2, normalmente no se genera manualmente el archivo URDF. En su lugar,
+se ejecuta XACRO desde el archivo launch y el resultado se pasa directamente al
+parámetro <code class="docutils literal notranslate"><span class="pre">robot_description</span></code>.</p>
+<p>Ejemplo básico:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">launch.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathJoinSubstitution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FindPackageShare</span>
+
+<span class="n">xacro_file</span> <span class="o">=</span> <span class="n">PathJoinSubstitution</span><span class="p">([</span>
+    <span class="n">FindPackageShare</span><span class="p">(</span><span class="s2">"mi_pkg_python"</span><span class="p">),</span>
+    <span class="s2">"urdf"</span><span class="p">,</span>
+    <span class="s2">"ensamblaje.urdf.xacro"</span>
+<span class="p">])</span>
+
+<span class="n">robot_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
+    <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
+    <span class="n">xacro_file</span><span class="p">,</span>
+    <span class="s2">" prefix:=r1_"</span>
+<span class="p">])</span>
 </pre></div>
 </div>
+<p>Luego se entrega esta descripción al nodo <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Node</span><span class="p">(</span>
+    <span class="n">package</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+    <span class="n">executable</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">[{</span>
+        <span class="s2">"robot_description"</span><span class="p">:</span> <span class="n">robot_description</span>
+    <span class="p">}]</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>El nodo <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> se encarga de publicar las transformaciones TF
+del robot a partir del URDF generado y de los datos de <code class="docutils literal notranslate"><span class="pre">joint_states</span></code>.</p>
+</section>
+<section id="multi-robot-con-xacro">
+<h2>Multi-robot con XACRO<a class="headerlink" href="#multi-robot-con-xacro" title="Link to this heading"></a></h2>
+<p>Cuando se desea lanzar dos robots iguales en un solo RViz2, no se deben duplicar
+los archivos URDF manualmente. Lo correcto es usar un solo archivo XACRO y
+generar dos versiones con prefijos diferentes.</p>
+<p>La idea es:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ensamblaje.urdf.xacro
+    ├── prefix:=r1_  -&gt;  robot 1
+    └── prefix:=r2_  -&gt;  robot 2
+</pre></div>
+</div>
+<p>Resultado:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>r1_base_link
+r1_brazo_link
+r1_brazo_joint
+
+r2_base_link
+r2_brazo_link
+r2_brazo_joint
+</pre></div>
+</div>
+<p>De esta forma, los nombres de los links, joints y frames TF no se pisan.</p>
+</section>
+<section id="launch-para-dos-robots-iguales">
+<h2>Launch para dos robots iguales<a class="headerlink" href="#launch-para-dos-robots-iguales" title="Link to this heading"></a></h2>
+<p>Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">launch</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaunchDescription</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Command</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">PathJoinSubstitution</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.substitutions</span><span class="w"> </span><span class="kn">import</span> <span class="n">FindPackageShare</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate_launch_description</span><span class="p">():</span>
+
+   <span class="n">xacro_file</span> <span class="o">=</span> <span class="n">PathJoinSubstitution</span><span class="p">([</span>
+      <span class="n">FindPackageShare</span><span class="p">(</span><span class="s2">"mi_pkg_python"</span><span class="p">),</span>
+      <span class="s2">"urdf_2"</span><span class="p">,</span>
+      <span class="s2">"ensamblaje.urdf.xacro"</span>
+   <span class="p">])</span>
+
+   <span class="n">robot1_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
+      <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
+      <span class="n">xacro_file</span><span class="p">,</span>
+      <span class="s2">" prefix:=r1_"</span>
+   <span class="p">])</span>
+
+   <span class="n">robot2_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
+      <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
+      <span class="n">xacro_file</span><span class="p">,</span>
+      <span class="s2">" prefix:=r2_"</span>
+   <span class="p">])</span>
+
+   <span class="n">robot_state_publisher_r1</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+      <span class="n">namespace</span><span class="o">=</span><span class="s2">"r1"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span><span class="p">,</span>
+      <span class="n">parameters</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">{</span><span class="s2">"robot_description"</span><span class="p">:</span> <span class="n">robot1_description</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"publish_robot_description"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+      <span class="p">],</span>
+      <span class="n">remappings</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">(</span><span class="s2">"/joint_states"</span><span class="p">,</span> <span class="s2">"joint_states"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"/robot_description"</span><span class="p">,</span> <span class="s2">"robot_description"</span><span class="p">)</span>
+      <span class="p">]</span>
+   <span class="p">)</span>
+
+   <span class="n">robot_state_publisher_r2</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"robot_state_publisher"</span><span class="p">,</span>
+      <span class="n">namespace</span><span class="o">=</span><span class="s2">"r2"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span><span class="p">,</span>
+      <span class="n">parameters</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">{</span><span class="s2">"robot_description"</span><span class="p">:</span> <span class="n">robot2_description</span><span class="p">},</span>
+            <span class="p">{</span><span class="s2">"publish_robot_description"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+      <span class="p">],</span>
+      <span class="n">remappings</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">(</span><span class="s2">"/joint_states"</span><span class="p">,</span> <span class="s2">"joint_states"</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"/robot_description"</span><span class="p">,</span> <span class="s2">"robot_description"</span><span class="p">)</span>
+      <span class="p">]</span>
+   <span class="p">)</span>
+
+   <span class="n">joint_state_publisher_r1</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"joint_state_publisher_gui"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"joint_state_publisher_gui"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"joint_state_publisher_gui"</span><span class="p">,</span>
+      <span class="n">namespace</span><span class="o">=</span><span class="s2">"r1"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span><span class="p">,</span>
+      <span class="n">remappings</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">(</span><span class="s2">"/joint_states"</span><span class="p">,</span> <span class="s2">"joint_states"</span><span class="p">)</span>
+      <span class="p">]</span>
+   <span class="p">)</span>
+
+   <span class="n">joint_state_publisher_r2</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"joint_state_publisher_gui"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"joint_state_publisher_gui"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"joint_state_publisher_gui"</span><span class="p">,</span>
+      <span class="n">namespace</span><span class="o">=</span><span class="s2">"r2"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span><span class="p">,</span>
+      <span class="n">remappings</span><span class="o">=</span><span class="p">[</span>
+            <span class="p">(</span><span class="s2">"/joint_states"</span><span class="p">,</span> <span class="s2">"joint_states"</span><span class="p">)</span>
+      <span class="p">]</span>
+   <span class="p">)</span>
+
+   <span class="n">static_tf_r1</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"tf2_ros"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"static_transform_publisher"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"static_tf_r1"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span><span class="p">,</span>
+      <span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span>
+            <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span>
+            <span class="s2">"world"</span><span class="p">,</span>
+            <span class="s2">"r1_base_link"</span>
+      <span class="p">]</span>
+   <span class="p">)</span>
+
+   <span class="n">static_tf_r2</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"tf2_ros"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"static_transform_publisher"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"static_tf_r2"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span><span class="p">,</span>
+      <span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+            <span class="s2">"1.0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span>
+            <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span>
+            <span class="s2">"world"</span><span class="p">,</span>
+            <span class="s2">"r2_base_link"</span>
+      <span class="p">]</span>
+   <span class="p">)</span>
+
+   <span class="n">rviz2</span> <span class="o">=</span> <span class="n">Node</span><span class="p">(</span>
+      <span class="n">package</span><span class="o">=</span><span class="s2">"rviz2"</span><span class="p">,</span>
+      <span class="n">executable</span><span class="o">=</span><span class="s2">"rviz2"</span><span class="p">,</span>
+      <span class="n">name</span><span class="o">=</span><span class="s2">"rviz2"</span><span class="p">,</span>
+      <span class="n">output</span><span class="o">=</span><span class="s2">"screen"</span>
+   <span class="p">)</span>
+
+   <span class="k">return</span> <span class="n">LaunchDescription</span><span class="p">([</span>
+      <span class="n">robot_state_publisher_r1</span><span class="p">,</span>
+      <span class="n">robot_state_publisher_r2</span><span class="p">,</span>
+      <span class="n">joint_state_publisher_r1</span><span class="p">,</span>
+      <span class="n">joint_state_publisher_r2</span><span class="p">,</span>
+      <span class="n">static_tf_r1</span><span class="p">,</span>
+      <span class="n">static_tf_r2</span><span class="p">,</span>
+      <span class="n">rviz2</span>
+   <span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="explicacion-del-launch">
+<h2>Explicación del launch<a class="headerlink" href="#explicacion-del-launch" title="Link to this heading"></a></h2>
+<section id="generacion-de-los-robots">
+<h3>Generación de los robots<a class="headerlink" href="#generacion-de-los-robots" title="Link to this heading"></a></h3>
+<p>Estas líneas generan dos URDF diferentes a partir del mismo XACRO:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">robot1_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
+    <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
+    <span class="n">xacro_file</span><span class="p">,</span>
+    <span class="s2">" prefix:=r1_"</span>
+<span class="p">])</span>
+
+<span class="n">robot2_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
+    <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
+    <span class="n">xacro_file</span><span class="p">,</span>
+    <span class="s2">" prefix:=r2_"</span>
+<span class="p">])</span>
+</pre></div>
+</div>
+<p>El primer robot tendrá links y joints con prefijo <code class="docutils literal notranslate"><span class="pre">r1_</span></code>.
+El segundo robot tendrá links y joints con prefijo <code class="docutils literal notranslate"><span class="pre">r2_</span></code>.</p>
+</section>
+<section id="namespaces">
+<h3>Namespaces<a class="headerlink" href="#namespaces" title="Link to this heading"></a></h3>
+<p>Cada robot se lanza dentro de un namespace diferente:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">namespace</span><span class="o">=</span><span class="s2">"r1"</span>
+<span class="n">namespace</span><span class="o">=</span><span class="s2">"r2"</span>
+</pre></div>
+</div>
+<p>Esto permite separar tópicos como:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r1/joint_states
+/r2/joint_states
+</pre></div>
+</div>
+</section>
+<section id="joint-states-independientes">
+<h3>Joint states independientes<a class="headerlink" href="#joint-states-independientes" title="Link to this heading"></a></h3>
+<p>Cada robot tiene su propio <code class="docutils literal notranslate"><span class="pre">joint_state_publisher_gui</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">joint_state_publisher_r1</span>
+<span class="n">joint_state_publisher_r2</span>
+</pre></div>
+</div>
+<p>Esto permite mover cada robot de forma independiente.</p>
+</section>
+<section id="transformaciones-fijas-al-mundo">
+<h3>Transformaciones fijas al mundo<a class="headerlink" href="#transformaciones-fijas-al-mundo" title="Link to this heading"></a></h3>
+<p>Para que ambos robots aparezcan en posiciones diferentes dentro de RViz2, se
+publican dos transformaciones fijas:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>world -&gt; r1_base_link
+world -&gt; r2_base_link
+</pre></div>
+</div>
+<p>Ejemplo:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">arguments</span><span class="o">=</span><span class="p">[</span>
+    <span class="s2">"1.0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span>
+    <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">,</span>
+    <span class="s2">"world"</span><span class="p">,</span>
+    <span class="s2">"r2_base_link"</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>Esto coloca el segundo robot un metro desplazado en el eje X.</p>
+</section>
+</section>
+<section id="configuracion-en-rviz2">
+<h2>Configuración en RViz2<a class="headerlink" href="#configuracion-en-rviz2" title="Link to this heading"></a></h2>
+<p>En RViz2:</p>
+<ol class="arabic">
+<li><p>Cambiar <code class="docutils literal notranslate"><span class="pre">Fixed</span> <span class="pre">Frame</span></code> a:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>world
+</pre></div>
+</div>
+</li>
+<li><p>Agregar un display tipo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> para el robot 1.</p>
+<p>Description Topic:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r1/robot_description
+</pre></div>
+</div>
+</li>
+<li><p>Agregar otro display tipo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> para el robot 2.</p>
+<p>Description Topic:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/r2/robot_description
+</pre></div>
+</div>
+</li>
+</ol>
+<p>Si se usa un solo <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code>, RViz2 puede mostrar solo uno de los robots.
+Por eso, para multi-robot, se recomienda agregar un <code class="docutils literal notranslate"><span class="pre">RobotModel</span></code> por cada
+robot.</p>
+</section>
+<section id="dependencias-en-package-xml">
+<h2>Dependencias en package.xml<a class="headerlink" href="#dependencias-en-package-xml" title="Link to this heading"></a></h2>
+<p>Para que el paquete declare correctamente sus dependencias, se recomienda agregar
+en <code class="docutils literal notranslate"><span class="pre">package.xml</span></code>:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;exec_depend&gt;</span>xacro<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>robot_state_publisher<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>joint_state_publisher_gui<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>rviz2<span class="nt">&lt;/exec_depend&gt;</span>
+<span class="nt">&lt;exec_depend&gt;</span>tf2_ros<span class="nt">&lt;/exec_depend&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="instalacion-de-archivos-en-setup-py">
+<h2>Instalación de archivos en setup.py<a class="headerlink" href="#instalacion-de-archivos-en-setup-py" title="Link to this heading"></a></h2>
+<p>En paquetes tipo <code class="docutils literal notranslate"><span class="pre">ament_python</span></code>, se debe asegurar que el archivo XACRO se
+instale correctamente.</p>
+<p>Ejemplo:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_files</span><span class="o">=</span><span class="p">[</span>
+   <span class="p">(</span><span class="s1">'share/ament_index/resource_index/packages'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'resource/'</span> <span class="o">+</span> <span class="n">package_name</span><span class="p">]),</span>
+   <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span><span class="p">,</span> <span class="p">[</span><span class="s1">'package.xml'</span><span class="p">]),</span>
+   <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span> <span class="o">+</span> <span class="s1">'/urdf_1'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'urdf_1/ensamblaje.urdf'</span><span class="p">]),</span>
+   <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span> <span class="o">+</span> <span class="s1">'/urdf_1/meshes'</span><span class="p">,</span> <span class="p">[</span>
+      <span class="s1">'urdf_1/meshes/base_link.STL'</span><span class="p">,</span>
+      <span class="s1">'urdf_1/meshes/brazo_link.STL'</span><span class="p">,</span>
+      <span class="s1">'urdf_1/meshes/antebrazo_link.STL'</span><span class="p">,</span>
+      <span class="s1">'urdf_1/meshes/efector_link.STL'</span><span class="p">,</span>
+   <span class="p">]),</span>
+   <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span> <span class="o">+</span> <span class="s1">'/urdf_2'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'urdf_2/ensamblaje.urdf.xacro'</span><span class="p">]),</span>
+   <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span> <span class="o">+</span> <span class="s1">'/urdf_2/meshes'</span><span class="p">,</span> <span class="p">[</span>
+      <span class="s1">'urdf_2/meshes/base_link.STL'</span><span class="p">,</span>
+      <span class="s1">'urdf_2/meshes/brazo_link.STL'</span><span class="p">,</span>
+      <span class="s1">'urdf_2/meshes/antebrazo_link.STL'</span><span class="p">,</span>
+      <span class="s1">'urdf_2/meshes/efector_link.STL'</span><span class="p">,</span>
+   <span class="p">]),</span>
+   <span class="p">(</span><span class="s1">'share/'</span> <span class="o">+</span> <span class="n">package_name</span> <span class="o">+</span> <span class="s1">'/launch'</span><span class="p">,</span> <span class="p">[</span>
+      <span class="s1">'launch/visualizar_rviz.launch.py'</span><span class="p">,</span>
+      <span class="s1">'launch/visualizar_xacro.launch.py'</span><span class="p">,</span>
+      <span class="s1">'launch/xacro_robots.launch.py'</span>
+      <span class="p">]),</span>
+   <span class="p">],</span>
+</pre></div>
+</div>
+<p>Después de modificar <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> o agregar archivos nuevos, se debe recompilar:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install
+<span class="nb">source</span><span class="w"> </span>install/setup.bash
+</pre></div>
+</div>
+</section>
+<section id="errores-comunes">
+<h2>Errores comunes<a class="headerlink" href="#errores-comunes" title="Link to this heading"></a></h2>
+<section id="error-xacro-no-encontrado">
+<h3>Error: xacro no encontrado<a class="headerlink" href="#error-xacro-no-encontrado" title="Link to this heading"></a></h3>
+<p>Mensaje típico:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>file not found: [Errno 2] No such file or directory: 'xacro'
+</pre></div>
+</div>
+<p>Solución:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>ros-<span class="nv">$ROS_DISTRO</span>-xacro
+</pre></div>
+</div>
+<p>También se recomienda usar en el launch:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Command</span><span class="p">([</span>
+    <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
+    <span class="n">xacro_file</span><span class="p">,</span>
+    <span class="s2">" prefix:=r1_"</span>
+<span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="error-prefix-no-definido">
+<h3>Error: prefix no definido<a class="headerlink" href="#error-prefix-no-definido" title="Link to this heading"></a></h3>
+<p>Mensaje típico:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>error: name 'prefix' is not defined
+</pre></div>
+</div>
+<p>Solución:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;xacro:arg</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">default=</span><span class="s">""</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;xacro:property</span><span class="w"> </span><span class="na">name=</span><span class="s">"prefix"</span><span class="w"> </span><span class="na">value=</span><span class="s">"$(arg prefix)"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="robots-que-se-mueven-juntos">
+<h3>Robots que se mueven juntos<a class="headerlink" href="#robots-que-se-mueven-juntos" title="Link to this heading"></a></h3>
+<p>Si al mover un robot se mueven ambos, probablemente los dos están usando el
+mismo tópico <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code>.</p>
+<p>Solución:</p>
+<ul class="simple">
+<li><p>Usar namespaces diferentes.</p></li>
+<li><p>Remapear <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code> a <code class="docutils literal notranslate"><span class="pre">joint_states</span></code> dentro de cada namespace.</p></li>
+<li><p>Usar un <code class="docutils literal notranslate"><span class="pre">joint_state_publisher_gui</span></code> por robot.</p></li>
+</ul>
+</section>
+<section id="conflictos-de-tf">
+<h3>Conflictos de TF<a class="headerlink" href="#conflictos-de-tf" title="Link to this heading"></a></h3>
+<p>Si RViz muestra errores de TF o un robot se superpone con otro, probablemente
+los links tienen nombres repetidos.</p>
+<p>Solución:</p>
+<ul class="simple">
+<li><p>Agregar <code class="docutils literal notranslate"><span class="pre">${prefix}</span></code> a todos los links y joints.</p></li>
+<li><p>Verificar que existan <code class="docutils literal notranslate"><span class="pre">r1_base_link</span></code> y <code class="docutils literal notranslate"><span class="pre">r2_base_link</span></code>.</p></li>
+</ul>
+</section>
 </section>
 </section>
 
