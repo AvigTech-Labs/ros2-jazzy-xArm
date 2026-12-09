@@ -87,22 +87,18 @@
 <li class="toctree-l3"><a class="reference internal" href="#agregar-el-espacio-de-nombres-de-xacro">2. Agregar el espacio de nombres de XACRO</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#agregar-un-argumento-para-el-prefijo">3. Agregar un argumento para el prefijo</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#agregar-el-prefijo-a-links-y-joints">4. Agregar el prefijo a links y joints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#probar-el-archivo-xacro">Probar el archivo XACRO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#xacro-en-archivos-launch">XACRO en archivos launch</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#probar-el-archivo-xacro">Probar el archivo XACRO</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#xacro-en-archivos-launch">XACRO en archivos launch</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#multi-robot-con-xacro">Multi-robot con XACRO</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#launch-para-dos-robots-iguales">Launch para dos robots iguales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#explicacion-del-launch">Explicación del launch</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#generacion-de-los-robots">Generación de los robots</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#namespaces">Namespaces</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#joint-states-independientes">Joint states independientes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#transformaciones-fijas-al-mundo">Transformaciones fijas al mundo</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#multi-robot-con-xacro">Multi-robot con XACRO</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#launch-para-dos-robots-iguales">Launch para dos robots iguales</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#explicacion-del-launch">Explicación del launch</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuracion-en-rviz2">Configuración en RViz2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dependencias-en-package-xml">Dependencias en package.xml</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#instalacion-de-archivos-en-setup-py">Instalación de archivos en setup.py</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#configuracion-en-rviz2">Configuración en RViz2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#dependencias-en-package-xml">Dependencias en package.xml</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#instalacion-de-archivos-en-setup-py">Instalación de archivos en setup.py</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#errores-comunes">Errores comunes</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#error-xacro-no-encontrado">Error: xacro no encontrado</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#error-prefix-no-definido">Error: prefix no definido</a></li>
@@ -598,11 +594,10 @@ sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> <
 </div>
 <p>Para verificar la instalación:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>which<span class="w"> </span>xacro
-xacro<span class="w"> </span>--version
 </pre></div>
 </div>
 <p>También se puede probar ejecutando:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>run<span class="w"> </span>xacro<span class="w"> </span>xacro<span class="w"> </span>--version
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>dpkg-query<span class="w"> </span>-W<span class="w"> </span>-f<span class="o">=</span><span class="s1">'${Version}\n'</span><span class="w"> </span>ros-jazzy-xacro
 </pre></div>
 </div>
 </section>
@@ -746,9 +741,8 @@ compartidos por ambos robots.</p>
 </div>
 <p>Esto puede mantenerse igual.</p>
 </section>
-</section>
 <section id="probar-el-archivo-xacro">
-<h2>Probar el archivo XACRO<a class="headerlink" href="#probar-el-archivo-xacro" title="Link to this heading"></a></h2>
+<h3>Probar el archivo XACRO<a class="headerlink" href="#probar-el-archivo-xacro" title="Link to this heading"></a></h3>
 <p>Antes de usar el archivo XACRO en un launch, es recomendable probarlo desde la
 terminal.</p>
 <p>Ejemplo:</p>
@@ -762,7 +756,7 @@ terminal.</p>
 <p>Si no aparece ningún error, el archivo XACRO está correctamente definido.</p>
 </section>
 <section id="xacro-en-archivos-launch">
-<h2>XACRO en archivos launch<a class="headerlink" href="#xacro-en-archivos-launch" title="Link to this heading"></a></h2>
+<h3>XACRO en archivos launch<a class="headerlink" href="#xacro-en-archivos-launch" title="Link to this heading"></a></h3>
 <p>En ROS 2, normalmente no se genera manualmente el archivo URDF. En su lugar,
 se ejecuta XACRO desde el archivo launch y el resultado se pasa directamente al
 parámetro <code class="docutils literal notranslate"><span class="pre">robot_description</span></code>.</p>
@@ -797,6 +791,7 @@ parámetro <code class="docutils literal notranslate"><span class="pre">robot_de
 <p>El nodo <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> se encarga de publicar las transformaciones TF
 del robot a partir del URDF generado y de los datos de <code class="docutils literal notranslate"><span class="pre">joint_states</span></code>.</p>
 </section>
+</section>
 <section id="multi-robot-con-xacro">
 <h2>Multi-robot con XACRO<a class="headerlink" href="#multi-robot-con-xacro" title="Link to this heading"></a></h2>
 <p>Cuando se desea lanzar dos robots iguales en un solo RViz2, no se deben duplicar
@@ -819,9 +814,8 @@ r2_brazo_joint
 </pre></div>
 </div>
 <p>De esta forma, los nombres de los links, joints y frames TF no se pisan.</p>
-</section>
 <section id="launch-para-dos-robots-iguales">
-<h2>Launch para dos robots iguales<a class="headerlink" href="#launch-para-dos-robots-iguales" title="Link to this heading"></a></h2>
+<h3>Launch para dos robots iguales<a class="headerlink" href="#launch-para-dos-robots-iguales" title="Link to this heading"></a></h3>
 <p>Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">launch</span><span class="w"> </span><span class="kn">import</span> <span class="n">LaunchDescription</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">launch_ros.actions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
@@ -950,9 +944,8 @@ r2_brazo_joint
 </div>
 </section>
 <section id="explicacion-del-launch">
-<h2>Explicación del launch<a class="headerlink" href="#explicacion-del-launch" title="Link to this heading"></a></h2>
-<section id="generacion-de-los-robots">
-<h3>Generación de los robots<a class="headerlink" href="#generacion-de-los-robots" title="Link to this heading"></a></h3>
+<h3>Explicación del launch<a class="headerlink" href="#explicacion-del-launch" title="Link to this heading"></a></h3>
+<p><strong>Generación de los robots</strong></p>
 <p>Estas líneas generan dos URDF diferentes a partir del mismo XACRO:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">robot1_description</span> <span class="o">=</span> <span class="n">Command</span><span class="p">([</span>
     <span class="s2">"ros2 run xacro xacro "</span><span class="p">,</span>
@@ -969,9 +962,7 @@ r2_brazo_joint
 </div>
 <p>El primer robot tendrá links y joints con prefijo <code class="docutils literal notranslate"><span class="pre">r1_</span></code>.
 El segundo robot tendrá links y joints con prefijo <code class="docutils literal notranslate"><span class="pre">r2_</span></code>.</p>
-</section>
-<section id="namespaces">
-<h3>Namespaces<a class="headerlink" href="#namespaces" title="Link to this heading"></a></h3>
+<p><strong>Namespaces</strong></p>
 <p>Cada robot se lanza dentro de un namespace diferente:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">namespace</span><span class="o">=</span><span class="s2">"r1"</span>
 <span class="n">namespace</span><span class="o">=</span><span class="s2">"r2"</span>
@@ -982,18 +973,14 @@ El segundo robot tendrá links y joints con prefijo <code class="docutils litera
 /r2/joint_states
 </pre></div>
 </div>
-</section>
-<section id="joint-states-independientes">
-<h3>Joint states independientes<a class="headerlink" href="#joint-states-independientes" title="Link to this heading"></a></h3>
+<p><strong>Joint states independientes</strong></p>
 <p>Cada robot tiene su propio <code class="docutils literal notranslate"><span class="pre">joint_state_publisher_gui</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">joint_state_publisher_r1</span>
 <span class="n">joint_state_publisher_r2</span>
 </pre></div>
 </div>
 <p>Esto permite mover cada robot de forma independiente.</p>
-</section>
-<section id="transformaciones-fijas-al-mundo">
-<h3>Transformaciones fijas al mundo<a class="headerlink" href="#transformaciones-fijas-al-mundo" title="Link to this heading"></a></h3>
+<p><strong>Transformaciones fijas al mundo</strong></p>
 <p>Para que ambos robots aparezcan en posiciones diferentes dentro de RViz2, se
 publican dos transformaciones fijas:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>world -&gt; r1_base_link
@@ -1011,9 +998,8 @@ world -&gt; r2_base_link
 </div>
 <p>Esto coloca el segundo robot un metro desplazado en el eje X.</p>
 </section>
-</section>
 <section id="configuracion-en-rviz2">
-<h2>Configuración en RViz2<a class="headerlink" href="#configuracion-en-rviz2" title="Link to this heading"></a></h2>
+<h3>Configuración en RViz2<a class="headerlink" href="#configuracion-en-rviz2" title="Link to this heading"></a></h3>
 <p>En RViz2:</p>
 <ol class="arabic">
 <li><p>Cambiar <code class="docutils literal notranslate"><span class="pre">Fixed</span> <span class="pre">Frame</span></code> a:</p>
@@ -1039,7 +1025,7 @@ Por eso, para multi-robot, se recomienda agregar un <code class="docutils litera
 robot.</p>
 </section>
 <section id="dependencias-en-package-xml">
-<h2>Dependencias en package.xml<a class="headerlink" href="#dependencias-en-package-xml" title="Link to this heading"></a></h2>
+<h3>Dependencias en package.xml<a class="headerlink" href="#dependencias-en-package-xml" title="Link to this heading"></a></h3>
 <p>Para que el paquete declare correctamente sus dependencias, se recomienda agregar
 en <code class="docutils literal notranslate"><span class="pre">package.xml</span></code>:</p>
 <div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;exec_depend&gt;</span>xacro<span class="nt">&lt;/exec_depend&gt;</span>
@@ -1051,7 +1037,7 @@ en <code class="docutils literal notranslate"><span class="pre">package.xml</spa
 </div>
 </section>
 <section id="instalacion-de-archivos-en-setup-py">
-<h2>Instalación de archivos en setup.py<a class="headerlink" href="#instalacion-de-archivos-en-setup-py" title="Link to this heading"></a></h2>
+<h3>Instalación de archivos en setup.py<a class="headerlink" href="#instalacion-de-archivos-en-setup-py" title="Link to this heading"></a></h3>
 <p>En paquetes tipo <code class="docutils literal notranslate"><span class="pre">ament_python</span></code>, se debe asegurar que el archivo XACRO se
 instale correctamente.</p>
 <p>Ejemplo:</p>
@@ -1085,6 +1071,7 @@ instale correctamente.</p>
 <span class="nb">source</span><span class="w"> </span>install/setup.bash
 </pre></div>
 </div>
+</section>
 </section>
 <section id="errores-comunes">
 <h2>Errores comunes<a class="headerlink" href="#errores-comunes" title="Link to this heading"></a></h2>

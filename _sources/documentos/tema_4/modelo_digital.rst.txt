@@ -490,13 +490,12 @@ Para verificar la instalación:
 .. code-block:: bash
 
    which xacro
-   xacro --version
 
 También se puede probar ejecutando:
 
 .. code-block:: bash
 
-   ros2 run xacro xacro --version
+   dpkg-query -W -f='${Version}\n' ros-jazzy-xacro
 
 Diferencia entre URDF y XACRO
 -----------------------------
@@ -682,7 +681,7 @@ Ejemplo:
 Esto puede mantenerse igual.
 
 Probar el archivo XACRO
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Antes de usar el archivo XACRO en un launch, es recomendable probarlo desde la
 terminal.
@@ -702,7 +701,7 @@ También se puede generar un URDF temporal:
 Si no aparece ningún error, el archivo XACRO está correctamente definido.
 
 XACRO en archivos launch
-------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En ROS 2, normalmente no se genera manualmente el archivo URDF. En su lugar,
 se ejecuta XACRO desde el archivo launch y el resultado se pasa directamente al
@@ -773,7 +772,7 @@ Resultado:
 De esta forma, los nombres de los links, joints y frames TF no se pisan.
 
 Launch para dos robots iguales
-------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:
 
@@ -905,10 +904,9 @@ Ejemplo de archivo launch para lanzar dos robots iguales en RViz2:
 
 
 Explicación del launch
-----------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Generación de los robots
-~~~~~~~~~~~~~~~~~~~~~~~~
+**Generación de los robots**
 
 Estas líneas generan dos URDF diferentes a partir del mismo XACRO:
 
@@ -929,8 +927,7 @@ Estas líneas generan dos URDF diferentes a partir del mismo XACRO:
 El primer robot tendrá links y joints con prefijo ``r1_``.
 El segundo robot tendrá links y joints con prefijo ``r2_``.
 
-Namespaces
-~~~~~~~~~~~
+**Namespaces**
 
 Cada robot se lanza dentro de un namespace diferente:
 
@@ -946,8 +943,7 @@ Esto permite separar tópicos como:
    /r1/joint_states
    /r2/joint_states
 
-Joint states independientes
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Joint states independientes**
 
 Cada robot tiene su propio ``joint_state_publisher_gui``:
 
@@ -958,8 +954,7 @@ Cada robot tiene su propio ``joint_state_publisher_gui``:
 
 Esto permite mover cada robot de forma independiente.
 
-Transformaciones fijas al mundo
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Transformaciones fijas al mundo**
 
 Para que ambos robots aparezcan en posiciones diferentes dentro de RViz2, se
 publican dos transformaciones fijas:
@@ -983,7 +978,7 @@ Ejemplo:
 Esto coloca el segundo robot un metro desplazado en el eje X.
 
 Configuración en RViz2
-----------------------
+~~~~~~~~~~~~~~~~~~~~~~~
 
 En RViz2:
 
@@ -1014,7 +1009,7 @@ Por eso, para multi-robot, se recomienda agregar un ``RobotModel`` por cada
 robot.
 
 Dependencias en package.xml
----------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Para que el paquete declare correctamente sus dependencias, se recomienda agregar
 en ``package.xml``:
@@ -1028,7 +1023,7 @@ en ``package.xml``:
    <exec_depend>tf2_ros</exec_depend>
 
 Instalación de archivos en setup.py
------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En paquetes tipo ``ament_python``, se debe asegurar que el archivo XACRO se
 instale correctamente.
