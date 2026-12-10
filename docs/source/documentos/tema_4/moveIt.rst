@@ -75,7 +75,7 @@ sin disponer de motores ni sensores físicos.
 
 
 2. Modelo utilizado: ensamblaje
-===============================
+---------------------------------
 
 El robot de esta práctica tiene cuatro eslabones y tres articulaciones:
 
@@ -710,7 +710,7 @@ cartesianas arbitrarias.
    funcionen correctamente.
 
 10. Referencias
-===============
+----------------
 
 * `MoveIt Setup Assistant (oficial) <https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html>`_.
 * `MoveIt Quickstart in RViz <https://moveit.picknik.ai/main/doc/tutorials/quickstart_in_rviz/quickstart_in_rviz_tutorial.html>`_.
