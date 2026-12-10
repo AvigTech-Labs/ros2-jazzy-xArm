@@ -38,6 +38,7 @@ Contenido del curso
    documentos/tema_3/dispositivos2
    documentos/tema_4/drivers
    documentos/tema_4/modelo_digital
+   documentos/tema_4/moveIt
    documentos/tema_4/gemelo_digital
    documentos/tema_4/xarm_modelo
    documentos/tema_4/xarm_moveit
