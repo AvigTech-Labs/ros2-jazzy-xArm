@@ -1,0 +1,974 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="es" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoveIt 2 en ROS 2 Jazzy &mdash; documentación de ROS2 Jazzy - xArm 6 - Jazzy (Ubuntu 24.04)</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=23a32747" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=13309ef0"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=f85f4cfb"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Índice" href="../../genindex.html" />
+    <link rel="search" title="Búsqueda" href="../../search.html" />
+    <link rel="next" title="Gemelo Digital" href="gemelo_digital.html" />
+    <link rel="prev" title="Modelo digital" href="modelo_digital.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            ROS2 Jazzy - xArm 6
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Buscar documentos" aria-label="Buscar documentos" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Introducción y puesta en marcha</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">¿Qué es ROS2?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_1/ubuntu_git.html">Ubuntu y GitHub</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_1/instalacionROS2.html">Instalación de ROS 2 Jazzy en Ubuntu 24.04</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_1/compatibilidad_jazzy.html">Compatibilidad, dependencias y validación en Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_1/xarm_instalacion.html">Instalación de xArm ROS 2 para Jazzy</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Fundamentos ROS 2 aplicados al xArm 6</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tema_2/conceptos_basicos.html">Conceptos Básicos</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_2/tutoriales.html">Tutoriales</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_2/xarm_practicas.html">Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">Estructura de programación MQTT con Mosquitto y Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="drivers.html">Drivers para Steppers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modelo_digital.html">Modelo digital</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">MoveIt 2 en ROS 2 Jazzy</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#fundamentos-de-moveit-2">1. Fundamentos de MoveIt 2</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#componentes-esenciales">Componentes esenciales</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#flujo-general">Flujo general</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#modelo-utilizado-ensamblaje">2. Modelo utilizado: ensamblaje</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#preparacion-del-urdf-original">3. Preparación del URDF original</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#verificar-las-rutas">3.1. Verificar las rutas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#conservar-una-copia-del-urdf">3.2. Conservar una copia del URDF</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#corregir-los-limites-articulares">3.3. Corregir los límites articulares</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#instalar-moveit-2-y-abrir-setup-assistant">4. Instalar MoveIt 2 y abrir Setup Assistant</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#configurar-el-robot-en-moveit-setup-assistant">5. Configurar el robot en MoveIt Setup Assistant</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#start-screen">5.1. Start Screen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#self-collisions">5.2. Self-Collisions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#virtual-joints">5.3. Virtual Joints</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#planning-groups">5.4. Planning Groups</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#robot-poses">5.5. Robot Poses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#end-effectors-y-passive-joints">5.6. End Effectors y Passive Joints</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ros2-control-urdf-modifications">5.7. ros2_control URDF Modifications</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ros-2-controllers">5.8. ROS 2 Controllers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#moveit-controllers">5.9. MoveIt Controllers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#perception-launch-files-y-author-information">5.10. Perception, Launch Files y Author Information</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#configuration-files">6.11. Configuration Files</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#revisar-los-archivos-generados">6. Revisar los archivos generados</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#comprobar-kinematics-yaml">6.1. Comprobar <code class="docutils literal notranslate"><span class="pre">kinematics.yaml</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#corregir-joint-limits-yaml">6.2. Corregir <code class="docutils literal notranslate"><span class="pre">joint_limits.yaml</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#confirmar-el-hardware-simulado">6.3. Confirmar el hardware simulado</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#compilar-e-iniciar-la-demostracion">7. Compilar e iniciar la demostración</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#usar-rviz-2-para-planificar">8. Usar RViz 2 para planificar</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pruebas-cartesianas">8.1. Pruebas cartesianas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#herramientas-del-panel-motionplanning">8.2. Herramientas del panel MotionPlanning</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#diagnostico-y-errores-frecuentes">9. Diagnóstico y errores frecuentes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#referencias">10. Referencias</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gemelo_digital.html">Gemelo Digital</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_modelo.html">Práctica xArm: URDF, Xacro, TF2 y control</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_moveit.html">Práctica xArm: planificación con MoveIt 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="behavior_trees.html">Behavior Trees en ROS 2 para el control de dos robots SCARA</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Proyectos aplicados</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../tema_5/xarm_integrador.html">Proyecto integrador: laboratorio xArm 6 con ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_5/proyecto_1.html">Ejercicio práctico 1</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_5/proyecto_2.html">Proyecto 2</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_5/extra.html">Ejercicio práctico 2</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ROS2 Jazzy - xArm 6</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">MoveIt 2 en ROS 2 Jazzy</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="moveit-2-en-ros-2-jazzy">
+<h1>MoveIt 2 en ROS 2 Jazzy<a class="headerlink" href="#moveit-2-en-ros-2-jazzy" title="Link to this heading"></a></h1>
+<section id="fundamentos-de-moveit-2">
+<h2>1. Fundamentos de MoveIt 2<a class="headerlink" href="#fundamentos-de-moveit-2" title="Link to this heading"></a></h2>
+<p>MoveIt 2 es un conjunto de herramientas para planificar movimientos de
+robots, consultar cinemática, comprobar colisiones y coordinar la ejecución
+de trayectorias mediante controladores. No genera por sí mismo señales
+eléctricas para los motores.</p>
+<section id="componentes-esenciales">
+<h3>Componentes esenciales<a class="headerlink" href="#componentes-esenciales" title="Link to this heading"></a></h3>
+<table class="docutils align-default" id="id1">
+<caption><span class="caption-text">Relación entre las herramientas</span><a class="headerlink" href="#id1" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 24.0%" />
+<col style="width: 76.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Herramienta</p></th>
+<th class="head"><p>Función</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>URDF</p></td>
+<td><p>Describe los eslabones, las articulaciones, sus límites y las geometrías.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Xacro</p></td>
+<td><p>Permite crear URDF mediante propiedades, macros y argumentos; no es obligatorio si ya existe un URDF válido.</p></td>
+</tr>
+<tr class="row-even"><td><p>SRDF</p></td>
+<td><p>Define grupos de planificación, posturas y reglas semánticas de colisión.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">/joint_states</span></code></p></td>
+<td><p>Publica las posiciones y, cuando están disponibles, velocidades y esfuerzos articulares.</p></td>
+</tr>
+<tr class="row-even"><td><p>TF2</p></td>
+<td><p>Gestiona las transformaciones entre sistemas de coordenadas.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code></p></td>
+<td><p>Combina URDF y estados articulares para publicar transformaciones TF.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">move_group</span></code></p></td>
+<td><p>Coordina solicitudes de planificación, escenas, cinemática y ejecución.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Planning Scene</p></td>
+<td><p>Representa el robot, su entorno y los objetos considerados para colisiones.</p></td>
+</tr>
+<tr class="row-even"><td><p>IK Solver</p></td>
+<td><p>Calcula valores articulares que intentan alcanzar una pose objetivo.</p></td>
+</tr>
+<tr class="row-odd"><td><p>OMPL</p></td>
+<td><p>Biblioteca de planificación; incluye algoritmos como RRTConnect.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint_trajectory_controller</span></code></p></td>
+<td><p>Recibe y ejecuta trayectorias de articulaciones mediante <code class="docutils literal notranslate"><span class="pre">FollowJointTrajectory</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ros2_control</span></code></p></td>
+<td><p>Relaciona controladores con interfaces de hardware, real o simulado.</p></td>
+</tr>
+<tr class="row-even"><td><p>RViz 2</p></td>
+<td><p>Visualiza el robot, los objetivos, las escenas y las trayectorias.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="flujo-general">
+<h3>Flujo general<a class="headerlink" href="#flujo-general" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>URDF / Xacro -------+
+                    +--&gt; Modelo del robot ------+
+SRDF + YAML --------+                           |
+                                                v
+/joint_states + TF2 ------------------------&gt; MoveIt 2
+                                                |
+                                                v
+                                      Trayectoria planificada
+                                                |
+                                                v
+                                     joint_trajectory_controller
+                                                |
+                                                v
+                                       ros2_control / hardware
+                                                |
+                                       +--------+--------+
+                                       |                 |
+                                 Mock hardware       Robot físico
+</pre></div>
+</div>
+<p>Una trayectoria planificada no es equivalente a una trayectoria ejecutada.
+En la fase de simulación, el controlador simulado puede actualizar estados
+sin disponer de motores ni sensores físicos.</p>
+</section>
+</section>
+</section>
+<section id="modelo-utilizado-ensamblaje">
+<h1>2. Modelo utilizado: ensamblaje<a class="headerlink" href="#modelo-utilizado-ensamblaje" title="Link to this heading"></a></h1>
+<p>El robot de esta práctica tiene cuatro eslabones y tres articulaciones:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>ensamblaje
+base_link
+    |
+    +-- brazo_joint (revolute, eje Z)
+            |
+            +-- brazo_link
+                    |
+                    +-- antebrazo_joint (revolute, eje Z)
+                            |
+                            +-- antebrazo_link
+                                    |
+                                    +-- efector_joint (prismatic)
+                                            |
+                                            +-- efector_link
+</pre></div>
+</div>
+<table class="docutils align-default" id="id2">
+<caption><span class="caption-text">Articulaciones según el URDF compartido</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 27.0%" />
+<col style="width: 23.0%" />
+<col style="width: 25.0%" />
+<col style="width: 25.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Nombre</p></th>
+<th class="head"><p>Tipo</p></th>
+<th class="head"><p>Posición mínima</p></th>
+<th class="head"><p>Posición máxima</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">brazo_joint</span></code></p></td>
+<td><p>Revoluta</p></td>
+<td><p>-3.01 rad</p></td>
+<td><p>3.01 rad</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">antebrazo_joint</span></code></p></td>
+<td><p>Revoluta</p></td>
+<td><p>-3.01 rad</p></td>
+<td><p>3.01 rad</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">efector_joint</span></code></p></td>
+<td><p>Prismática</p></td>
+<td><p>-0.10 m</p></td>
+<td><p>0.00 m</p></td>
+</tr>
+</tbody>
+</table>
+<p>Ubicaciones originales:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/home/espe2026512/ros2_ws/src/mi_pkg_python/urdf/
+|-- ensamblaje.urdf
+`-- meshes/
+    |-- base_link.STL
+    |-- brazo_link.STL
+    |-- antebrazo_link.STL
+    `-- efector_link.STL
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Los archivos <code class="docutils literal notranslate"><span class="pre">ensamblaje.urdf</span></code> y sus STL pertenecen al paquete
+<code class="docutils literal notranslate"><span class="pre">mi_pkg_python</span></code>. El paquete de configuración de MoveIt se crea
+<strong>por separado</strong> como <code class="docutils literal notranslate"><span class="pre">ensamblaje_moveit_config</span></code>.</p>
+</div>
+<section id="preparacion-del-urdf-original">
+<h2>3. Preparación del URDF original<a class="headerlink" href="#preparacion-del-urdf-original" title="Link to this heading"></a></h2>
+<section id="verificar-las-rutas">
+<h3>3.1. Verificar las rutas<a class="headerlink" href="#verificar-las-rutas" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/ros2_ws
+ls<span class="w"> </span>-l<span class="w"> </span>src/mi_pkg_python/urdf/
+ls<span class="w"> </span>-l<span class="w"> </span>src/mi_pkg_python/urdf/meshes/
+ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>mi_pkg_python
+</pre></div>
+</div>
+<p>Las mallas deben existir con la capitalización exacta. Las referencias
+del URDF utilizan rutas como:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;mesh</span><span class="w"> </span><span class="na">filename=</span><span class="s">"package://mi_pkg_python/urdf/meshes/brazo_link.STL"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+</section>
+<section id="conservar-una-copia-del-urdf">
+<h3>3.2. Conservar una copia del URDF<a class="headerlink" href="#conservar-una-copia-del-urdf" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp<span class="w"> </span>~/ros2_ws/src/mi_pkg_python/urdf/ensamblaje.urdf<span class="w"> </span><span class="se">\</span>
+<span class="w">   </span>~/ros2_ws/src/mi_pkg_python/urdf/ensamblaje_original.urdf
+</pre></div>
+</div>
+</section>
+<section id="corregir-los-limites-articulares">
+<h3>3.3. Corregir los límites articulares<a class="headerlink" href="#corregir-los-limites-articulares" title="Link to this heading"></a></h3>
+<p>En el modelo exportado desde SolidWorks, las articulaciones
+<code class="docutils literal notranslate"><span class="pre">brazo_joint</span></code> y <code class="docutils literal notranslate"><span class="pre">antebrazo_joint</span></code> tenían velocidad y esfuerzo
+iguales a cero. Para planificar correctamente deben definirse límites
+positivos, compatibles con la mecánica real.</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"brazo_joint"</span><span class="w"> </span><span class="na">type=</span><span class="s">"revolute"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="cm">&lt;!-- Conservar el origin, parent, child y axis originales --&gt;</span>
+<span class="w">  </span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-3.01"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"3.01"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"10.0"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"1.0"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+<p>Se aplica la misma modificación de <code class="docutils literal notranslate"><span class="pre">limit</span></code> a <code class="docutils literal notranslate"><span class="pre">antebrazo_joint</span></code>.
+El bloque anterior es <strong>ilustrativo</strong>: no debe reemplazar la definición
+completa del joint ni borrar sus etiquetas originales.</p>
+<p>El límite original de <code class="docutils literal notranslate"><span class="pre">efector_joint</span></code> puede mantenerse provisionalmente:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;limit</span><span class="w"> </span><span class="na">lower=</span><span class="s">"-0.1"</span><span class="w"> </span><span class="na">upper=</span><span class="s">"0.0"</span><span class="w"> </span><span class="na">effort=</span><span class="s">"1.0"</span><span class="w"> </span><span class="na">velocity=</span><span class="s">"0.25"</span><span class="nt">/&gt;</span>
+</pre></div>
+</div>
+<p>Los valores numéricos de esta sección son orientativos para <strong>simulación</strong>;
+no son especificaciones verificadas de actuadores físicos.</p>
+</section>
+</section>
+<section id="instalar-moveit-2-y-abrir-setup-assistant">
+<h2>4. Instalar MoveIt 2 y abrir Setup Assistant<a class="headerlink" href="#instalar-moveit-2-y-abrir-setup-assistant" title="Link to this heading"></a></h2>
+<p>En Ubuntu 24.04 LTS con ROS 2 Jazzy:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>ros-jazzy-moveit<span class="w"> </span>ros-jazzy-moveit-setup-assistant
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>ros-jazzy-ros2-control<span class="w"> </span>ros-jazzy-ros2-controllers
+</pre></div>
+</div>
+<p>No se necesitan entornos virtuales para este procedimiento.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">QT_QPA_PLATFORM</span><span class="o">=</span>xcb<span class="w"> </span>ros2<span class="w"> </span>launch<span class="w"> </span>moveit_setup_assistant<span class="w"> </span>setup_assistant.launch.py
+</pre></div>
+</div>
+<p>Si VirtualBox muestra errores de OpenGL/GLX o <code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">parentWindowHandle</span></code>,
+puede probarse, únicamente para esa ejecución:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">QT_QPA_PLATFORM</span><span class="o">=</span>xcb<span class="w"> </span><span class="nv">LIBGL_ALWAYS_SOFTWARE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">GALLIUM_DRIVER</span><span class="o">=</span>llvmpipe<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ros2<span class="w"> </span>launch<span class="w"> </span>moveit_setup_assistant<span class="w"> </span>setup_assistant.launch.py
+</pre></div>
+</div>
+<p>Es una solución de compatibilidad gráfica, no una modificación de URDF.</p>
+</section>
+<section id="configurar-el-robot-en-moveit-setup-assistant">
+<h2>5. Configurar el robot en MoveIt Setup Assistant<a class="headerlink" href="#configurar-el-robot-en-moveit-setup-assistant" title="Link to this heading"></a></h2>
+<section id="start-screen">
+<h3>5.1. Start Screen<a class="headerlink" href="#start-screen" title="Link to this heading"></a></h3>
+<p>Seleccionar <strong>Create New MoveIt Configuration Package</strong> y cargar:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/home/espe2026512/ros2_ws/src/mi_pkg_python/urdf/ensamblaje.urdf
+</pre></div>
+</div>
+<p>Pulsar <strong>Load Files</strong>. Se debe visualizar la geometría del robot. Si
+faltan mallas, volver a comprobar el punto 4.</p>
+</section>
+</section>
+<section id="self-collisions">
+<h2>5.2. Self-Collisions<a class="headerlink" href="#self-collisions" title="Link to this heading"></a></h2>
+<p>Seleccionar <strong>Self-Collisions</strong> y presionar <strong>Generate Collision Matrix</strong>.
+Esta operación propone pares de eslabones cuya comprobación de colisión
+puede omitirse. Revisar las exclusiones antes de aceptarlas.</p>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p>El URDF exportado utiliza los STL detallados también para colisiones.
+Para sistemas más grandes o simulaciones exigentes, es preferible
+preparar mallas de colisión simplificadas. Una matriz de colisiones
+generada incorrectamente puede ocultar colisiones relevantes.</p>
+</div>
+</section>
+<section id="virtual-joints">
+<h2>5.3. Virtual Joints<a class="headerlink" href="#virtual-joints" title="Link to this heading"></a></h2>
+<p>Para un robot de base fija, el virtual joint es opcional. Se puede
+configurar:</p>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">Virtual joint opcional</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Campo</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Joint Name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">virtual_joint</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Parent Frame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">world</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Child Link</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">base_link</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Joint Type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fixed</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Si se utiliza <code class="docutils literal notranslate"><span class="pre">world</span></code> como marco global, asegurar que los nodos que
+representan ese marco proporcionen las transformaciones apropiadas.
+En la práctica verificada por el usuario, MoveIt también funcionó sin
+crear este virtual joint: asumió una base fija.</p>
+<section id="planning-groups">
+<h3>5.4. Planning Groups<a class="headerlink" href="#planning-groups" title="Link to this heading"></a></h3>
+<p>Crear un nuevo grupo <strong>brazo</strong> con los siguientes parámetros:</p>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">Grupo de planificación</span><a class="headerlink" href="#id4" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Campo</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Group Name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">brazo</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Kinematic Solver</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">kdl_kinematics_plugin/KDLKinematicsPlugin</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Kin. Search Resolution</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.005</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Kin. Search Timeout (sec)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.05</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Kin. parameters file</p></td>
+<td><p>Vacío</p></td>
+</tr>
+<tr class="row-odd"><td><p>Group Default Planner</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RRTConnectkConfigDefault</span></code>, si se ofrece; en caso contrario dejar la opción inicial y comprobar OMPL posteriormente.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Seleccionar <strong>Add Kin. Chain</strong> y definir:</p>
+<ul class="simple">
+<li><p>Base Link: <code class="docutils literal notranslate"><span class="pre">base_link</span></code>.</p></li>
+<li><p>Tip Link: <code class="docutils literal notranslate"><span class="pre">efector_link</span></code>.</p></li>
+</ul>
+<p>Guardar el grupo. La cadena debe contener las articulaciones
+<code class="docutils literal notranslate"><span class="pre">brazo_joint</span></code>, <code class="docutils literal notranslate"><span class="pre">antebrazo_joint</span></code> y <code class="docutils literal notranslate"><span class="pre">efector_joint</span></code>.</p>
+</section>
+<section id="robot-poses">
+<h3>5.5. Robot Poses<a class="headerlink" href="#robot-poses" title="Link to this heading"></a></h3>
+<p>Crear posturas articulares asociadas al grupo <code class="docutils literal notranslate"><span class="pre">brazo</span></code>. Valores de ejemplo:</p>
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">Posturas de prueba (sujetas a verificación de colisiones)</span><a class="headerlink" href="#id5" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 35.0%" />
+<col style="width: 35.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Articulación</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">Home</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">Pick</span></code> (ejemplo)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">brazo_joint</span></code></p></td>
+<td><p>0.0 rad</p></td>
+<td><p>0.4 rad</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">antebrazo_joint</span></code></p></td>
+<td><p>0.0 rad</p></td>
+<td><p>-0.3 rad</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">efector_joint</span></code></p></td>
+<td><p>-0.05 m</p></td>
+<td><p>-0.08 m</p></td>
+</tr>
+</tbody>
+</table>
+<p>Guardar <strong>Home</strong> y <strong>Pick</strong> si las dos configuraciones son válidas y
+no presentan colisiones en la escena. Los valores son ejemplos de
+posición articular, no objetivos XYZ del efector.</p>
+</section>
+<section id="end-effectors-y-passive-joints">
+<h3>5.6. End Effectors y Passive Joints<a class="headerlink" href="#end-effectors-y-passive-joints" title="Link to this heading"></a></h3>
+<p>En este modelo se puede dejar <strong>End Effectors</strong> sin configurar, porque
+<code class="docutils literal notranslate"><span class="pre">efector_link</span></code> ya es el eslabón terminal y no se ha definido un
+mecanismo de pinza independiente. No agregar <strong>Passive Joints</strong> porque
+las tres articulaciones del grupo se consideran actuadas.</p>
+</section>
+<section id="ros2-control-urdf-modifications">
+<h3>5.7. ros2_control URDF Modifications<a class="headerlink" href="#ros2-control-urdf-modifications" title="Link to this heading"></a></h3>
+<p>Seleccionar:</p>
+<ul class="simple">
+<li><p><strong>Command Interfaces</strong>: <code class="docutils literal notranslate"><span class="pre">position</span></code>.</p></li>
+<li><p><strong>State Interfaces</strong>: <code class="docutils literal notranslate"><span class="pre">position</span></code> y <code class="docutils literal notranslate"><span class="pre">velocity</span></code>.</p></li>
+<li><p>Mantener <code class="docutils literal notranslate"><span class="pre">velocity</span></code> y <code class="docutils literal notranslate"><span class="pre">effort</span></code> de Command Interfaces desmarcados.</p></li>
+<li><p>Mantener <code class="docutils literal notranslate"><span class="pre">effort</span></code> de State Interfaces desmarcado.</p></li>
+</ul>
+<p>Pulsar <strong>Add interfaces</strong> y verificar que el XML generado contiene las
+tres articulaciones con esos tipos de interfaz.</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;joint</span><span class="w"> </span><span class="na">name=</span><span class="s">"brazo_joint"</span><span class="nt">&gt;</span>
+<span class="w">  </span><span class="nt">&lt;command_interface</span><span class="w"> </span><span class="na">name=</span><span class="s">"position"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;state_interface</span><span class="w"> </span><span class="na">name=</span><span class="s">"position"</span><span class="nt">/&gt;</span>
+<span class="w">  </span><span class="nt">&lt;state_interface</span><span class="w"> </span><span class="na">name=</span><span class="s">"velocity"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/joint&gt;</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Este fragmento resume las interfaces. El asistente puede generar
+también parámetros de valor inicial y la estructura completa
+<code class="docutils literal notranslate"><span class="pre">&lt;ros2_control&gt;</span></code>. No pegar el fragmento aislado en el URDF.</p>
+</div>
+</section>
+<section id="ros-2-controllers">
+<h3>5.8. ROS 2 Controllers<a class="headerlink" href="#ros-2-controllers" title="Link to this heading"></a></h3>
+<p>Seleccionar <strong>ROS 2 Controllers</strong>, pulsar <strong>Add Controller</strong> y registrar:</p>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-text">Controlador ROS 2</span><a class="headerlink" href="#id6" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Campo</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Controller Name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ensamblaje_controller</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Controller Type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">joint_trajectory_controller/JointTrajectoryController</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Planning Group Joints</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">brazo</span></code> (las tres articulaciones)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Guardar el controlador.</p>
+</section>
+<section id="moveit-controllers">
+<h3>5.9. MoveIt Controllers<a class="headerlink" href="#moveit-controllers" title="Link to this heading"></a></h3>
+<p>Seleccionar <strong>MoveIt Controllers</strong>, pulsar <strong>Add Controller</strong> y registrar:</p>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">Interfaz MoveIt para el controlador</span><a class="headerlink" href="#id7" title="Link to this table"></a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>Campo</p></th>
+<th class="head"><p>Valor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Controller Name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ensamblaje_controller</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Controller Type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FollowJointTrajectory</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Planning Group Joints</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">brazo</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Los nombres de controlador deben coincidir en las dos secciones. La
+interfaz <code class="docutils literal notranslate"><span class="pre">FollowJointTrajectory</span></code> se utiliza para enviar trayectorias.</p>
+</section>
+<section id="perception-launch-files-y-author-information">
+<h3>5.10. Perception, Launch Files y Author Information<a class="headerlink" href="#perception-launch-files-y-author-information" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Perception</strong>: elegir <code class="docutils literal notranslate"><span class="pre">None</span></code> si no se dispone de un sensor 3D.</p></li>
+<li><p><strong>Launch Files</strong>: conservar los archivos sugeridos, incluido <code class="docutils literal notranslate"><span class="pre">demo.launch.py</span></code>.</p></li>
+<li><p><strong>Author Information</strong>: escribir los datos de autor y correo de la práctica.</p></li>
+</ul>
+</section>
+<section id="configuration-files">
+<h3>6.11. Configuration Files<a class="headerlink" href="#configuration-files" title="Link to this heading"></a></h3>
+<p>Elegir como destino:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/home/espe2026512/ros2_ws/src/ensamblaje_moveit_config
+</pre></div>
+</div>
+<p>Pulsar <strong>Generate Package</strong>. El nuevo paquete no reemplaza a
+<code class="docutils literal notranslate"><span class="pre">mi_pkg_python</span></code>.</p>
+</section>
+</section>
+<section id="revisar-los-archivos-generados">
+<h2>6. Revisar los archivos generados<a class="headerlink" href="#revisar-los-archivos-generados" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/ros2_ws
+find<span class="w"> </span>src/ensamblaje_moveit_config<span class="w"> </span>-maxdepth<span class="w"> </span><span class="m">2</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span><span class="p">|</span><span class="w"> </span>sort
+</pre></div>
+</div>
+<p>Los archivos exactos dependen de las opciones seleccionadas. Los más
+importantes son:</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">Archivos y responsabilidades</span><a class="headerlink" href="#id8" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 33.0%" />
+<col style="width: 67.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Archivo</p></th>
+<th class="head"><p>Para qué sirve</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">*.srdf</span></code></p></td>
+<td><p>Grupos, posturas, virtual joints y pares de colisión deshabilitados.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kinematics.yaml</span></code></p></td>
+<td><p>Plugin y parámetros de cinemática inversa.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">joint_limits.yaml</span></code></p></td>
+<td><p>Límites de velocidad y aceleración para planificación y temporización.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ompl_planning.yaml</span></code></p></td>
+<td><p>Parámetros y algoritmos de planificación OMPL.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ros2_controllers.yaml</span></code></p></td>
+<td><p>Configuración de los controladores de <code class="docutils literal notranslate"><span class="pre">ros2_control</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">moveit_controllers.yaml</span></code></p></td>
+<td><p>Relación entre MoveIt, controladores y acciones de ejecución.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">demo.launch.py</span></code></p></td>
+<td><p>Lanzamiento de demostración con MoveIt, RViz y controladores simulados cuando estén configurados.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.setup_assistant</span></code></p></td>
+<td><p>Metadatos que utiliza el asistente para reutilizar la configuración.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p>Algunos archivos pueden generarse con nombres o estructuras diferentes.
+Inspeccionar el directorio real antes de reemplazar un YAML.
+No borrar parámetros adicionales de un archivo generado solo porque
+no aparezcan en un ejemplo simplificado.</p>
+</div>
+<section id="comprobar-kinematics-yaml">
+<h3>6.1. Comprobar <code class="docutils literal notranslate"><span class="pre">kinematics.yaml</span></code><a class="headerlink" href="#comprobar-kinematics-yaml" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nano<span class="w"> </span>~/ros2_ws/src/ensamblaje_moveit_config/config/kinematics.yaml
+</pre></div>
+</div>
+<p>Configuración de referencia para el grupo <code class="docutils literal notranslate"><span class="pre">brazo</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">brazo</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">kinematics_solver</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kdl_kinematics_plugin/KDLKinematicsPlugin</span>
+<span class="w">  </span><span class="nt">kinematics_solver_search_resolution</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.005</span>
+<span class="w">  </span><span class="nt">kinematics_solver_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span>
+<span class="w">  </span><span class="nt">position_only_ik</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+</div>
+<p>La última opción es útil al experimentar con la IK de posición de este
+robot de 3 GDL, pero es <strong>opcional</strong> para la planificación puramente
+articular.</p>
+</section>
+<section id="corregir-joint-limits-yaml">
+<h3>6.2. Corregir <code class="docutils literal notranslate"><span class="pre">joint_limits.yaml</span></code><a class="headerlink" href="#corregir-joint-limits-yaml" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nano<span class="w"> </span>~/ros2_ws/src/ensamblaje_moveit_config/config/joint_limits.yaml
+</pre></div>
+</div>
+<p>Asegurarse de que los límites tengan valores <strong>decimales</strong>, por ejemplo
+<code class="docutils literal notranslate"><span class="pre">1.0</span></code> en lugar de <code class="docutils literal notranslate"><span class="pre">1</span></code>, porque ROS 2 distingue parámetros de tipo
+entero y de tipo decimal. La falta de límites de aceleración puede
+impedir la parametrización temporal de la trayectoria.</p>
+<p>Ejemplo válido para pruebas simuladas:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">default_velocity_scaling_factor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span>
+<span class="nt">default_acceleration_scaling_factor</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span>
+
+<span class="nt">joint_limits</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">brazo_joint</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">has_velocity_limits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_velocity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">has_acceleration_limits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_acceleration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+
+<span class="w">  </span><span class="nt">antebrazo_joint</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">has_velocity_limits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_velocity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">    </span><span class="nt">has_acceleration_limits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_acceleration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+
+<span class="w">  </span><span class="nt">efector_joint</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">has_velocity_limits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_velocity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
+<span class="w">    </span><span class="nt">has_acceleration_limits</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">max_acceleration</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.25</span>
+</pre></div>
+</div>
+<p>Las velocidades de articulaciones revolutas se expresan en rad/s y sus
+aceleraciones en rad/s². Para la prismática son m/s y m/s².</p>
+<div class="admonition warning">
+<p class="admonition-title">Advertencia</p>
+<p>Estos límites son <strong>didácticos para simulación</strong>. Antes de usar
+actuadores reales deben sustituirse por valores validados de los
+motores, reductores, controladores y estructura mecánica.</p>
+</div>
+</section>
+<section id="confirmar-el-hardware-simulado">
+<h3>6.3. Confirmar el hardware simulado<a class="headerlink" href="#confirmar-el-hardware-simulado" title="Link to this heading"></a></h3>
+<p>La demostración debe disponer de un componente <code class="docutils literal notranslate"><span class="pre">ros2_control</span></code> que
+cargue, para esta práctica, el plugin:</p>
+<div class="highlight-xml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;plugin&gt;</span>mock_components/GenericSystem<span class="nt">&lt;/plugin&gt;</span>
+</pre></div>
+</div>
+<p>El asistente puede generar esta configuración dentro de archivos
+Xacro o URDF complementarios. Revisar el contenido de los archivos
+generados y el registro de lanzamiento; no agregar manualmente un
+segundo bloque <code class="docutils literal notranslate"><span class="pre">ros2_control</span></code> duplicado.</p>
+</section>
+</section>
+<section id="compilar-e-iniciar-la-demostracion">
+<h2>7. Compilar e iniciar la demostración<a class="headerlink" href="#compilar-e-iniciar-la-demostracion" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<span class="w"> </span>--packages-select<span class="w"> </span>mi_pkg_python<span class="w"> </span>ensamblaje_moveit_config
+ros2<span class="w"> </span>pkg<span class="w"> </span>prefix<span class="w"> </span>ensamblaje_moveit_config
+</pre></div>
+</div>
+<p>Lanzar la demostración:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">QT_QPA_PLATFORM</span><span class="o">=</span>xcb<span class="w"> </span>ros2<span class="w"> </span>launch<span class="w"> </span>ensamblaje_moveit_config<span class="w"> </span>demo.launch.py
+</pre></div>
+</div>
+<p>Si la configuración está completa, deben iniciarse, entre otros,
+<code class="docutils literal notranslate"><span class="pre">move_group</span></code>, <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code>, RViz 2, <code class="docutils literal notranslate"><span class="pre">ros2_control_node</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ensamblaje_controller</span></code> y <code class="docutils literal notranslate"><span class="pre">joint_state_broadcaster</span></code>.</p>
+<p>En otra terminal, con los mismos scripts de configuración de ROS:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>node<span class="w"> </span>list
+ros2<span class="w"> </span>action<span class="w"> </span>list<span class="w"> </span>-t
+ros2<span class="w"> </span>service<span class="w"> </span>list<span class="w"> </span>-t
+ros2<span class="w"> </span>control<span class="w"> </span>list_controllers
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/joint_states<span class="w"> </span>--once
+</pre></div>
+</div>
+<p>Verificar los límites que usa MoveIt:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>param<span class="w"> </span>get<span class="w"> </span>/move_group<span class="w"> </span>robot_description_planning.joint_limits.brazo_joint.max_velocity
+ros2<span class="w"> </span>param<span class="w"> </span>get<span class="w"> </span>/move_group<span class="w"> </span>robot_description_planning.joint_limits.brazo_joint.max_acceleration
+</pre></div>
+</div>
+<p>Espera encontrar ambos controladores en estado <code class="docutils literal notranslate"><span class="pre">active</span></code> y el grupo
+<code class="docutils literal notranslate"><span class="pre">brazo</span></code> disponible en el panel <strong>MotionPlanning</strong> de RViz.</p>
+</section>
+<section id="usar-rviz-2-para-planificar">
+<h2>8. Usar RViz 2 para planificar<a class="headerlink" href="#usar-rviz-2-para-planificar" title="Link to this heading"></a></h2>
+<p>En el panel <strong>MotionPlanning</strong>:</p>
+<ol class="arabic simple">
+<li><p>Seleccionar <strong>Planning Group = brazo</strong>.</p></li>
+<li><p>Establecer una postura inicial válida, por ejemplo <strong>Home</strong>.</p></li>
+<li><p>Elegir una postura objetivo válida, por ejemplo <strong>Pick</strong>.</p></li>
+<li><p>Mantener <strong>Use Cartesian Path</strong> desactivado para la primera prueba.</p></li>
+<li><p>Definir <strong>Planning Time = 5.0 s</strong>.</p></li>
+<li><p>Establecer <strong>Velocity Scaling = 0.10</strong> y <strong>Accel. Scaling = 0.10</strong>.</p></li>
+<li><p>Presionar <strong>Plan</strong> y examinar la trayectoria.</p></li>
+<li><p>Si la trayectoria es válida, presionar <strong>Execute</strong> o <strong>Plan &amp; Execute</strong>.</p></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p><strong>Plan</strong> solamente calcula una trayectoria. <strong>Execute</strong> envía una
+trayectoria previamente calculada. <strong>Plan &amp; Execute</strong> solicita ambas
+acciones en secuencia. En esta guía se emplea hardware simulado.</p>
+</div>
+<section id="pruebas-cartesianas">
+<h3>8.1. Pruebas cartesianas<a class="headerlink" href="#pruebas-cartesianas" title="Link to this heading"></a></h3>
+<p>Con el sistema funcionando, activar <strong>Use Cartesian Path</strong> y probar
+objetivos pequeños y alcanzables. Si la herramienta no conserva la
+orientación exigida, si existen límites cinemáticos o colisiones, la
+operación puede retornar un porcentaje de trayectoria menor al 100 %.</p>
+<p>En los registros de esta práctica se observaron dos eventos importantes:</p>
+<ul class="simple">
+<li><p>La planificación articular con OMPL y RRTConnect se completó correctamente.</p></li>
+<li><p>Una solicitud cartesiana devolvió <code class="docutils literal notranslate"><span class="pre">0.000000%</span></code> del recorrido pedido.</p></li>
+</ul>
+<p>Estas dos observaciones son compatibles: la capacidad de planificar
+movimientos articulares no garantiza planificación cartesiana completa.</p>
+</section>
+<section id="herramientas-del-panel-motionplanning">
+<h3>8.2. Herramientas del panel MotionPlanning<a class="headerlink" href="#herramientas-del-panel-motionplanning" title="Link to this heading"></a></h3>
+<p>Además de los botones de planificación, RViz 2 ofrece controles para
+inspeccionar y modificar el estado del robot.</p>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">Controles principales de RViz MotionPlanning</span><a class="headerlink" href="#id9" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Control</p></th>
+<th class="head"><p>Función</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Planning Group</strong></p></td>
+<td><p>Selecciona las articulaciones que participarán en la planificación; aquí se usa <code class="docutils literal notranslate"><span class="pre">brazo</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Start State</strong></p></td>
+<td><p>Define la configuración de partida. Para ejecutar en hardware, el estado real debe coincidir razonablemente con el inicio de la trayectoria.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Goal State</strong></p></td>
+<td><p>Indica la postura objetivo; puede seleccionarse una postura predefinida o modificarse interactivamente.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Plan</strong></p></td>
+<td><p>Calcula una trayectoria, pero no la ejecuta.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Execute</strong></p></td>
+<td><p>Envía la trayectoria ya planificada al controlador configurado.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Plan &amp; Execute</strong></p></td>
+<td><p>Planifica y luego solicita ejecución si la planificación fue válida.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Stop</strong></p></td>
+<td><p>Pide detener/cancelar la ejecución en curso; el resultado puede indicar una operación interrumpida.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Planning Time</strong></p></td>
+<td><p>Tiempo máximo concedido a la búsqueda del planificador.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Planning Attempts</strong></p></td>
+<td><p>Cantidad de intentos de planificación solicitados.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Velocity Scaling</strong></p></td>
+<td><p>Escala las velocidades máximas, por ejemplo <code class="docutils literal notranslate"><span class="pre">0.10</span></code> equivale a un 10 % del límite configurado.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Accel. Scaling</strong></p></td>
+<td><p>Escala las aceleraciones máximas de la trayectoria.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Use Cartesian Path</strong></p></td>
+<td><p>Intenta generar un camino del efector en el espacio cartesiano, con soluciones IK intermedias.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Collision-aware IK</strong></p></td>
+<td><p>Al modificar interactivamente la pose objetivo, solicita que la IK considere colisiones.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Approx IK Solutions</strong></p></td>
+<td><p>Permite soluciones IK aproximadas cuando el solver y la configuración las admiten; revisar su error antes de ejecutar.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Joints</strong></p></td>
+<td><p>Muestra y permite modificar valores articulares de los estados de consulta.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Scene Objects</strong></p></td>
+<td><p>Permite incorporar y administrar obstáculos de la escena de planificación.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Stored States</strong></p></td>
+<td><p>Facilita consultar posturas predefinidas del SRDF.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>Status</strong></p></td>
+<td><p>Muestra el estado de comunicación y planificación.</p></td>
+</tr>
+</tbody>
+</table>
+<p>El marcador interactivo del efector puede resultar limitado en robots
+subactuados. Para un robot 2R+1P conviene practicar primero con
+<strong>Joints</strong> y estados articulares conocidos, antes de solicitar poses
+cartesianas arbitrarias.</p>
+</section>
+</section>
+<section id="diagnostico-y-errores-frecuentes">
+<h2>9. Diagnóstico y errores frecuentes<a class="headerlink" href="#diagnostico-y-errores-frecuentes" title="Link to this heading"></a></h2>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">Mensajes y soluciones</span><a class="headerlink" href="#id10" title="Link to this table"></a></caption>
+<colgroup>
+<col style="width: 39.0%" />
+<col style="width: 61.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Mensaje o síntoma</p></th>
+<th class="head"><p>Interpretación y corrección</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">InvalidParameterTypeException</span></code> para <code class="docutils literal notranslate"><span class="pre">max_velocity</span></code></p></td>
+<td><p>YAML contiene un entero en lugar de un decimal; usar <code class="docutils literal notranslate"><span class="pre">1.0</span></code> y recompilar.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">acceleration</span> <span class="pre">limit</span> <span class="pre">was</span> <span class="pre">defined</span></code></p></td>
+<td><p>Definir <code class="docutils literal notranslate"><span class="pre">has_acceleration_limits:</span> <span class="pre">true</span></code> y <code class="docutils literal notranslate"><span class="pre">max_acceleration</span></code> para cada articulación.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">Planning</span> <span class="pre">Scene</span> <span class="pre">Loaded</span></code></p></td>
+<td><p>Verificar que <code class="docutils literal notranslate"><span class="pre">move_group</span></code> continúa activo y que no falló al cargar los parámetros.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Invalid</span> <span class="pre">parentWindowHandle</span></code> o fallos GLX</p></td>
+<td><p>Probar <code class="docutils literal notranslate"><span class="pre">QT_QPA_PLATFORM=xcb</span></code>; en VirtualBox, considerar renderizado por software.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">base_link</span> <span class="pre">has</span> <span class="pre">an</span> <span class="pre">inertia</span> <span class="pre">specified</span></code></p></td>
+<td><p>Advertencia de KDL sobre la inercia del eslabón raíz; puede resolverse con un link ficticio fijo, sin eliminar masas físicas.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">3D</span> <span class="pre">sensor</span> <span class="pre">plugin(s)</span> <span class="pre">defined</span></code></p></td>
+<td><p>No se ha configurado un sensor 3D de actualización de Octomap; no impide planificar con colisiones modeladas.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Overrun</span> <span class="pre">detected</span></code></p></td>
+<td><p>El ciclo de control no mantiene exactamente la frecuencia deseada, algo posible en VirtualBox.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Computed</span> <span class="pre">Cartesian</span> <span class="pre">path</span> <span class="pre">...</span> <span class="pre">0%</span></code></p></td>
+<td><p>Recorrido cartesiano no satisfecho: revisar IK, orientación, alcance, límites y colisiones.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CONTROL_FAILED</span></code> después de <code class="docutils literal notranslate"><span class="pre">stop</span></code>/cancelación</p></td>
+<td><p>En el registro suministrado hubo una orden de parada que canceló la ejecución; no asumir automáticamente un error de modelo.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition important">
+<p class="admonition-title">Importante</p>
+<p>Para resolver errores de un lanzamiento revisar primero el registro
+de terminal y determinar qué <strong>proceso</strong> falló. Una ventana de RViz
+abierta no implica que <code class="docutils literal notranslate"><span class="pre">move_group</span></code> y todos los controladores
+funcionen correctamente.</p>
+</div>
+</section>
+</section>
+<section id="referencias">
+<h1>10. Referencias<a class="headerlink" href="#referencias" title="Link to this heading"></a></h1>
+<ul class="simple">
+<li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html">MoveIt Setup Assistant (oficial)</a>.</p></li>
+<li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/tutorials/quickstart_in_rviz/quickstart_in_rviz_tutorial.html">MoveIt Quickstart in RViz</a>.</p></li>
+<li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/examples/urdf_srdf/urdf_srdf_tutorial.html">MoveIt: URDF y SRDF</a>.</p></li>
+<li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/examples/kinematics_configuration/kinematics_configuration_tutorial.html">MoveIt: configuración de cinemática</a>.</p></li>
+<li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/examples/controller_configuration/controller_configuration_tutorial.html">MoveIt: configuración de controladores</a>.</p></li>
+<li><p><a class="reference external" href="https://control.ros.org/jazzy/">ros2_control Jazzy</a>.</p></li>
+<li><p><a class="reference external" href="https://colcon.readthedocs.io/en/main/">Documentación oficial de colcon</a>.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Nota</p>
+<p>Las páginas enlazadas de MoveIt son de la documentación principal
+(<code class="docutils literal notranslate"><span class="pre">main</span></code>), que puede evolucionar respecto de la versión distribuida
+con Jazzy. La guía adopta las herramientas y el flujo efectivamente
+utilizados en este proyecto con ROS 2 Jazzy en Ubuntu 24.04.</p>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pie de página">
+        <a href="modelo_digital.html" class="btn btn-neutral float-left" title="Modelo digital" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
+        <a href="gemelo_digital.html" class="btn btn-neutral float-right" title="Gemelo Digital" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Derechos de autor 2026, AvigTech.</p>
+  </div>
+
+  Compilado con <a href="https://www.sphinx-doc.org/">Sphinx</a> usando un
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">tema</a>
+    proporcionado por <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
