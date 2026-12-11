@@ -1,8 +1,8 @@
- MQTT y ROS2
-=============
+MQTT y ROS2
+==============
 
 1. Fundamentos generales de MQTT
---------------------------------
+---------------------------------
 
 **MQTT (Message Queuing Telemetry Transport)** es un protocolo de mensajería
 basado en el modelo **publicación/suscripción** (*publish/subscribe*). Los
@@ -192,7 +192,7 @@ versión del protocolo, de los parámetros de sesión y de la configuración
 del broker; no deben asumirse por el mero hecho de usar QoS 1.
 
 2. Anatomía de un programa MQTT en Python
------------------------------------------
+------------------------------------------
 
 Un cliente MQTT completo suele contener los siguientes elementos.
 
