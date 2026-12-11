@@ -677,9 +677,6 @@ en ``xarm_planner_node``.
    ros2 run mi_pkg_python cliente_plan_articular \
      --target 0.25 -0.3 0.0 0.0 0.0 0.0 --execute
 
-.. important::
-
-
 2. Enviar una posición y orientación (pose cartesiana)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

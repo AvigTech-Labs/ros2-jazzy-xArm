@@ -2,7 +2,7 @@ Proyecto integrador: laboratorio xArm 6 con ROS 2 Jazzy
 =======================================================
 
 Desafío
--------
+--------
 
 Construir una pequeña aplicación que **observe** el estado del robot,
 lo represente y planifique una tarea de manipulación en un entorno
@@ -70,10 +70,12 @@ Fase 4. Ampliaciones
 Una vez dominada la base pueden incluirse:
 
 - Cámara RealSense y AprilTags (ver :doc:`proyecto_1`).
-- Lectura de señales remotas desde ESP32 y MQTT
-  (ver :doc:`../tema_3/dispositivos`).
+
+- Lectura de señales remotas desde ESP32 y MQTT (ver :doc:`../tema_3/dispositivos2`).
+
 - Control de secuencias con árboles de comportamiento
   (ver :doc:`../tema_4/behavior_trees`).
+
 - Gazebo Harmonic, tras validar las dependencias y plugins concretos
   del repositorio xArm para Jazzy.
 
