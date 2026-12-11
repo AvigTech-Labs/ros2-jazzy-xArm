@@ -26,7 +26,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico" href="xarm_practicas.html" />
+    <link rel="next" title="xArm 6 aplicaciones" href="xarm_practicas.html" />
     <link rel="prev" title="Conceptos Básicos" href="conceptos_basicos.html" /> 
 </head>
 
@@ -51,10 +51,9 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introducción y puesta en marcha</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">¿Qué es ROS2?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">Introducción a ROS2</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/ubuntu_git.html">Ubuntu y GitHub</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/instalacionROS2.html">Instalación de ROS 2 Jazzy en Ubuntu 24.04</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_1/compatibilidad_jazzy.html">Compatibilidad, dependencias y validación en Jazzy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/xarm_instalacion.html">Instalación de xArm ROS 2 para Jazzy</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Fundamentos ROS 2 aplicados al xArm 6</span></p>
@@ -71,14 +70,26 @@
 <li class="toctree-l2"><a class="reference internal" href="#ejecutar">Ejecutar</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="xarm_practicas.html">Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_practicas.html">xArm 6 aplicaciones</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">Estructura de programación MQTT con Mosquitto y Python</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">1. Fundamentos generales de MQTT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/modelo_digital.html">Modelo digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/moveIt.html">MoveIt 2 en ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/gemelo_digital.html">Gemelo Digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_modelo.html">Práctica xArm: URDF, Xacro, TF2 y control</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_moveit.html">Práctica xArm: planificación con MoveIt 2</a></li>
@@ -135,7 +146,6 @@ y, después de compilar, <code class="docutils literal notranslate"><span class=
 Evita cargar automáticamente varios workspaces en <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code>.</p>
 </div>
 </section>
-<hr class="docutils" />
 <section id="creacion-paquetes">
 <h2>Creación Paquetes<a class="headerlink" href="#creacion-paquetes" title="Link to this heading"></a></h2>
 <p>Una vez construido el espacio de trabajo, se debe realizar la
@@ -355,7 +365,6 @@ comand:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span><span class="o">[</span>tipo<span class="w"> </span>de<span class="w"> </span>mensaje<span class="o">]</span>
 </pre></div>
 </div>
-<hr class="docutils" />
 <p>Ahora, se va a crear un paquete llamado <code class="docutils literal notranslate"><span class="pre">avig_msg</span></code> que defina un
 mensaje personalizado <code class="docutils literal notranslate"><span class="pre">AprilTagPixel.msg</span></code> con los siguientes campos:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">string</span> <span class="nb">id</span>
@@ -371,7 +380,6 @@ mensaje personalizado <code class="docutils literal notranslate"><span class="pr
 </pre></div>
 </div>
 <p>Este comando genera la estructura básica del paquete <code class="docutils literal notranslate"><span class="pre">avig_msg</span></code>.</p>
-<hr class="docutils" />
 <ol class="arabic simple" start="2">
 <li><p>Crear el mensaje personalizado</p></li>
 </ol>
@@ -390,7 +398,6 @@ gedit<span class="w"> </span>msg/AprilTagPixel.msg
 </div>
 <p>Este archivo define un mensaje simple para enviar datos de detección de
 un tag.</p>
-<hr class="docutils" />
 <ol class="arabic simple" start="3">
 <li><p>Mensajes compuestos</p></li>
 </ol>
@@ -429,7 +436,6 @@ gedit<span class="w"> </span>AprilTagPixelArray.msg
 mensaje. - <code class="docutils literal notranslate"><span class="pre">builtin_interfaces</span></code> se necesita para tipos como <code class="docutils literal notranslate"><span class="pre">Time</span></code> y
 <code class="docutils literal notranslate"><span class="pre">Duration</span></code>; no es necesario para <code class="docutils literal notranslate"><span class="pre">string</span></code> ni <code class="docutils literal notranslate"><span class="pre">int32</span></code>. - <code class="docutils literal notranslate"><span class="pre">ament_export_dependencies</span></code> permite que
 otros paquetes importen estos mensajes.</p>
-<hr class="docutils" />
 <ol class="arabic simple" start="5">
 <li><p>Editar <code class="docutils literal notranslate"><span class="pre">package.xml</span></code></p></li>
 </ol>
@@ -442,7 +448,6 @@ otros paquetes importen estos mensajes.</p>
 </div>
 <p><strong>¿Por qué?</strong> Estas etiquetas aseguran que el sistema de compilación de
 ROS 2 reconozca este paquete como generador de interfaces.</p>
-<hr class="docutils" />
 <ol class="arabic simple" start="6">
 <li><p>Compilar e instalar</p></li>
 </ol>
@@ -452,14 +457,12 @@ colcon<span class="w"> </span>build<span class="w"> </span>--packages-select<spa
 <span class="nb">source</span><span class="w"> </span>install/setup.bash
 </pre></div>
 </div>
-<hr class="docutils" />
 <ol class="arabic simple" start="7">
 <li><p>Verificar el mensaje</p></li>
 </ol>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>avig_msg/msg/AprilTagPixel
 </pre></div>
 </div>
-<hr class="docutils" />
 <ol class="arabic simple" start="8">
 <li><p>Usar el mensaje en otro paquete</p></li>
 </ol>
@@ -518,7 +521,6 @@ accesibles visualmente.</p></td>
 </tr>
 </tbody>
 </table>
-<hr class="docutils" />
 <p><strong>Librería usada</strong></p>
 <div class="line-block">
 <div class="line">Usamos la librería <code class="docutils literal notranslate"><span class="pre">pupil_apriltags</span></code>, una implementación rápida del
@@ -542,7 +544,6 @@ repositorios:</p>
 /usr/bin/python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>show<span class="w"> </span>pupil-apriltags
 </pre></div>
 </div>
-<hr class="docutils" />
 <p>Configuración de la Camara.</p>
 <ol class="arabic simple">
 <li><p>Identificar las cámaras disponibles en Ubuntu</p></li>
@@ -1536,7 +1537,7 @@ cancelación, utiliza una variante de cliente que llame a
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pie de página">
         <a href="conceptos_basicos.html" class="btn btn-neutral float-left" title="Conceptos Básicos" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
-        <a href="xarm_practicas.html" class="btn btn-neutral float-right" title="Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="xarm_practicas.html" class="btn btn-neutral float-right" title="xArm 6 aplicaciones" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

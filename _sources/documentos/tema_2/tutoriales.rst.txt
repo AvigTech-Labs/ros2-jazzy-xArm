@@ -2,7 +2,7 @@ Tutoriales
 ==========
 
 Creación de un espacio de trabajo
----------------------------------
+----------------------------------
 
 A continuación, se realiza la creación de un espacio de trabajo
 denominado ``ros2_ws``
@@ -21,8 +21,6 @@ denominado ``ros2_ws``
    En una terminal nueva, carga primero ``/opt/ros/jazzy/setup.bash``
    y, después de compilar, ``~/ros2_ws/install/setup.bash``.
    Evita cargar automáticamente varios workspaces en ``~/.bashrc``.
-
---------------
 
 Creación Paquetes
 -----------------
@@ -258,7 +256,6 @@ comand:
 
    ros2 interface show [tipo de mensaje]
 
---------------
 
 Ahora, se va a crear un paquete llamado ``avig_msg`` que defina un
 mensaje personalizado ``AprilTagPixel.msg`` con los siguientes campos:
@@ -279,7 +276,6 @@ Desde la carpeta ``src`` del workspace:
 
 Este comando genera la estructura básica del paquete ``avig_msg``.
 
---------------
 
 2. Crear el mensaje personalizado
 
@@ -301,8 +297,6 @@ Contenido:
 
 Este archivo define un mensaje simple para enviar datos de detección de
 un tag.
-
---------------
 
 3. Mensajes compuestos
 
@@ -348,8 +342,6 @@ mensaje. - ``builtin_interfaces`` se necesita para tipos como ``Time`` y
 ``Duration``; no es necesario para ``string`` ni ``int32``. - ``ament_export_dependencies`` permite que
 otros paquetes importen estos mensajes.
 
---------------
-
 5. Editar ``package.xml``
 
 Agregar las dependencias necesarias:
@@ -364,7 +356,6 @@ Agregar las dependencias necesarias:
 **¿Por qué?** Estas etiquetas aseguran que el sistema de compilación de
 ROS 2 reconozca este paquete como generador de interfaces.
 
---------------
 
 6. Compilar e instalar
 
@@ -376,15 +367,12 @@ Desde la raíz del workspace:
    colcon build --packages-select avig_msg
    source install/setup.bash
 
---------------
-
 7. Verificar el mensaje
 
 .. code:: bash
 
    ros2 interface show avig_msg/msg/AprilTagPixel
 
---------------
 
 8. Usar el mensaje en otro paquete
 
@@ -440,8 +428,6 @@ de la Universidad de Michigan.
 | humano-robot    | accesibles visualmente.                            |
 +-----------------+----------------------------------------------------+
 
---------------
-
 **Librería usada**
 
 | Usamos la librería ``pupil_apriltags``, una implementación rápida del
@@ -469,8 +455,6 @@ repositorios:
     "pupil-apriltags==1.0.4.post11"
    
    /usr/bin/python3 -m pip show pupil-apriltags
-
---------------
 
 
 Configuración de la Camara.

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico &mdash; documentación de ROS2 Jazzy - xArm 6 - Jazzy (Ubuntu 24.04)</title>
+  <title>xArm 6 aplicaciones &mdash; documentación de ROS2 Jazzy - xArm 6 - Jazzy (Ubuntu 24.04)</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
@@ -25,7 +25,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
-    <link rel="next" title="Estructura de programación MQTT con Mosquitto y Python" href="../tema_3/dispositivos2.html" />
+    <link rel="next" title="1. Fundamentos generales de MQTT" href="../tema_3/dispositivos2.html" />
     <link rel="prev" title="Tutoriales" href="tutoriales.html" /> 
 </head>
 
@@ -50,37 +50,56 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introducción y puesta en marcha</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">¿Qué es ROS2?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">Introducción a ROS2</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/ubuntu_git.html">Ubuntu y GitHub</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/instalacionROS2.html">Instalación de ROS 2 Jazzy en Ubuntu 24.04</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_1/compatibilidad_jazzy.html">Compatibilidad, dependencias y validación en Jazzy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/xarm_instalacion.html">Instalación de xArm ROS 2 para Jazzy</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Fundamentos ROS 2 aplicados al xArm 6</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="conceptos_basicos.html">Conceptos Básicos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tutoriales.html">Tutoriales</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#que-hace-cada-lanzamiento-de-xarm">1. ¿Qué hace cada lanzamiento de xArm?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#fundamentos-nodos-topicos-mensajes-y-servicios">2. Fundamentos: nodos, tópicos, mensajes y servicios</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#analisis-de-los-resultados-reales-del-xarm-6">3. Análisis de los resultados reales del xArm 6</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#arquitectura-de-planificacion-y-ejecucion-simuladas">4. Arquitectura de planificación y ejecución simuladas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#como-funciona-el-servicio-xarm-planner">5. ¿Cómo funciona el servicio <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code>?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#programar-nuestro-propio-cliente-ros-2-con-python">6. Programar nuestro propio cliente ROS 2 con Python</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#enviar-una-posicion-y-orientacion-pose-cartesiana">7. Enviar una posición y orientación (pose cartesiana)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#ptp-frente-a-movimiento-cartesiano-rectilineo">8. PTP frente a movimiento cartesiano rectilíneo</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#crear-b-a-partir-de-la-pose-actual-a-con-tf2">9. Crear B a partir de la pose actual A con TF2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#resultados-y-preguntas-de-comprobacion">10. Resultados y preguntas de comprobación</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#referencias-tecnicas">11. Referencias técnicas</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">xArm 6 aplicaciones</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#acerca-del-repositorio">Acerca del repositorio</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#que-hace-cada-lanzamiento-de-xarm">1. ¿Qué hace cada lanzamiento de xArm?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#fundamentos-con-xarm">Fundamentos con xArm</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#fundamentos-nodos-topicos-mensajes-y-servicios">1. Fundamentos: nodos, tópicos, mensajes y servicios</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#analisis-de-los-resultados-reales-del-xarm-6">2. Análisis de los resultados reales del xArm 6</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#arquitectura-de-planificacion-y-ejecucion-simuladas">3. Arquitectura de planificación y ejecución simuladas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#como-funciona-el-servicio-xarm-planner">4. ¿Cómo funciona el servicio <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code>?</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#tutoriales-con-el-xarm-6">Tutoriales con el xArm 6</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#programar-nuestro-propio-cliente-ros-2-con-python">1. Programar nuestro propio cliente ROS 2 con Python</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#enviar-una-posicion-y-orientacion-pose-cartesiana">2. Enviar una posición y orientación (pose cartesiana)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ptp-frente-a-movimiento-cartesiano-rectilineo">3. PTP frente a movimiento cartesiano rectilíneo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#crear-b-a-partir-de-la-pose-actual-a-con-tf2">4. Crear B a partir de la pose actual A con TF2</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#referencias-tecnicas">Referencias técnicas</a></li>
 </ul>
 </li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">Estructura de programación MQTT con Mosquitto y Python</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">1. Fundamentos generales de MQTT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/modelo_digital.html">Modelo digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/moveIt.html">MoveIt 2 en ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/gemelo_digital.html">Gemelo Digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_modelo.html">Práctica xArm: URDF, Xacro, TF2 y control</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_moveit.html">Práctica xArm: planificación con MoveIt 2</a></li>
@@ -108,7 +127,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico</li>
+      <li class="breadcrumb-item active">xArm 6 aplicaciones</li>
       <li class="wy-breadcrumbs-aside">
       </li>
   </ul>
@@ -117,29 +136,15 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="practica-xarm-6-ros-2-moveit-2-y-planificacion-sin-robot-fisico">
-<h1>Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico<a class="headerlink" href="#practica-xarm-6-ros-2-moveit-2-y-planificacion-sin-robot-fisico" title="Link to this heading"></a></h1>
-<div class="admonition note">
-<p class="admonition-title">Nota</p>
-<p>Esta práctica se basa en <strong>ROS 2 Jazzy, Ubuntu 24.04 y el xArm 6</strong>.
-Se utilizan exclusivamente los lanzamientos con hardware <code class="docutils literal notranslate"><span class="pre">fake</span></code>.
-No es necesario el manipulador físico, el driver <code class="docutils literal notranslate"><span class="pre">xarm_api</span></code> ni Gazebo.
-La planificación no simula fuerzas, pares ni dinámica de contacto.</p>
-</div>
-<p><strong>Objetivos de aprendizaje</strong></p>
-<ul class="simple">
-<li><p>Diferenciar los lanzamientos de visualización, MoveIt 2, planificador y driver.</p></li>
-<li><p>Identificar nodos, tópicos, mensajes, servicios y controladores <strong>observados</strong>.</p></li>
-<li><p>Explicar la arquitectura cliente/servidor de <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code>.</p></li>
-<li><p>Planificar y ejecutar de forma controlada una trayectoria articular A → B.</p></li>
-<li><p>Programar un cliente <code class="docutils literal notranslate"><span class="pre">rclpy</span></code> que sustituya <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">service</span> <span class="pre">call</span></code>.</p></li>
-<li><p>Comparar planificación articular/por pose con planificación cartesiana lineal.</p></li>
-</ul>
+  <section id="xarm-6-aplicaciones">
+<h1>xArm 6 aplicaciones<a class="headerlink" href="#xarm-6-aplicaciones" title="Link to this heading"></a></h1>
 <p><strong>Prerrequisitos:</strong> tener compilado <code class="docutils literal notranslate"><span class="pre">xarm_ros2</span></code> (rama <code class="docutils literal notranslate"><span class="pre">jazzy</span></code>), disponer de
 <code class="docutils literal notranslate"><span class="pre">~/ros2_ws</span></code> y haber configurado la carga del entorno. Si no se configuró el
 <code class="docutils literal notranslate"><span class="pre">~/.bashrc</span></code>, en una nueva terminal se requiere <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">~/ros2_ws/install/setup.bash</span></code>.</p>
+<section id="acerca-del-repositorio">
+<h2>Acerca del repositorio<a class="headerlink" href="#acerca-del-repositorio" title="Link to this heading"></a></h2>
 <section id="que-hace-cada-lanzamiento-de-xarm">
-<h2>1. ¿Qué hace cada lanzamiento de xArm?<a class="headerlink" href="#que-hace-cada-lanzamiento-de-xarm" title="Link to this heading"></a></h2>
+<h3>1. ¿Qué hace cada lanzamiento de xArm?<a class="headerlink" href="#que-hace-cada-lanzamiento-de-xarm" title="Link to this heading"></a></h3>
 <p>El fabricante ofrece diferentes puntos de entrada. <strong>No se deben ejecutar al
 mismo tiempo</strong> dos lanzamientos fake completos que compartan nombres de nodos,
 controladores o interfaces, porque pueden competir por recursos.</p>
@@ -191,8 +196,11 @@ anterior (<code class="docutils literal notranslate"><span class="pre">Ctrl+C</s
 configuración que incluye el launch interno de MoveIt fake y habilita el
 planificador de servicios.</p>
 </section>
+</section>
+<section id="fundamentos-con-xarm">
+<h2>Fundamentos con xArm<a class="headerlink" href="#fundamentos-con-xarm" title="Link to this heading"></a></h2>
 <section id="fundamentos-nodos-topicos-mensajes-y-servicios">
-<h2>2. Fundamentos: nodos, tópicos, mensajes y servicios<a class="headerlink" href="#fundamentos-nodos-topicos-mensajes-y-servicios" title="Link to this heading"></a></h2>
+<h3>1. Fundamentos: nodos, tópicos, mensajes y servicios<a class="headerlink" href="#fundamentos-nodos-topicos-mensajes-y-servicios" title="Link to this heading"></a></h3>
 <p><strong>Nodo:</strong> proceso o componente ROS 2 que realiza tareas concretas. Un mismo
 sistema puede contener un nodo de planificación, uno de control, otro de
 publicación de estados y otro de visualización.</p>
@@ -229,7 +237,7 @@ espera la inicialización y vuelve a consultar.</p>
 </div>
 </section>
 <section id="analisis-de-los-resultados-reales-del-xarm-6">
-<h2>3. Análisis de los resultados reales del xArm 6<a class="headerlink" href="#analisis-de-los-resultados-reales-del-xarm-6" title="Link to this heading"></a></h2>
+<h3>2. Análisis de los resultados reales del xArm 6<a class="headerlink" href="#analisis-de-los-resultados-reales-del-xarm-6" title="Link to this heading"></a></h3>
 <p>Esta tabla utiliza las <strong>salidas registradas en el equipo de prácticas</strong>,
 no una lista hipotética de servicios. La última prueba confirmó la
 planificación de un objetivo de seis articulaciones, mientras que la ejecución
@@ -336,7 +344,7 @@ pérdida de mensajes requieren comprobar que no queden otros lanzamientos
 activos y observar si se repiten continuamente.</p>
 </section>
 <section id="arquitectura-de-planificacion-y-ejecucion-simuladas">
-<h2>4. Arquitectura de planificación y ejecución simuladas<a class="headerlink" href="#arquitectura-de-planificacion-y-ejecucion-simuladas" title="Link to this heading"></a></h2>
+<h3>3. Arquitectura de planificación y ejecución simuladas<a class="headerlink" href="#arquitectura-de-planificacion-y-ejecucion-simuladas" title="Link to this heading"></a></h3>
 <p>El flujo que debemos comprender es el siguiente:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Cliente ROS 2 de AvigTech
    |     solicitud PlanJoint / PlanSingleStraight
@@ -369,7 +377,7 @@ robot. El hardware fake actualiza posiciones al procesar los comandos de
 trayectoria; RViz muestra ese estado, no un robot conectado.</p>
 </section>
 <section id="como-funciona-el-servicio-xarm-planner">
-<h2>5. ¿Cómo funciona el servicio <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code>?<a class="headerlink" href="#como-funciona-el-servicio-xarm-planner" title="Link to this heading"></a></h2>
+<h3>4. ¿Cómo funciona el servicio <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code>?<a class="headerlink" href="#como-funciona-el-servicio-xarm-planner" title="Link to this heading"></a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">xarm_planner_node</span></code> implementa los servidores. En la rama Jazzy se pueden
 consultar las siguientes interfaces de UFACTORY:</p>
 <table class="docutils align-default" id="id3">
@@ -559,24 +567,14 @@ ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</
 si ambos movimientos se ejecutan completamente. No se debe confundir un
 <code class="docutils literal notranslate"><span class="pre">success:</span> <span class="pre">true</span></code> de planificación con un movimiento ya realizado.</p>
 </section>
+</section>
+<section id="tutoriales-con-el-xarm-6">
+<h2>Tutoriales con el xArm 6<a class="headerlink" href="#tutoriales-con-el-xarm-6" title="Link to this heading"></a></h2>
 <section id="programar-nuestro-propio-cliente-ros-2-con-python">
-<h2>6. Programar nuestro propio cliente ROS 2 con Python<a class="headerlink" href="#programar-nuestro-propio-cliente-ros-2-con-python" title="Link to this heading"></a></h2>
+<h3>1. Programar nuestro propio cliente ROS 2 con Python<a class="headerlink" href="#programar-nuestro-propio-cliente-ros-2-con-python" title="Link to this heading"></a></h3>
 <p><strong>Utilizaremos el paquete principal ``mi_pkg_python``</strong>, creado previamente
-en <a class="reference internal" href="tutoriales.html"><span class="doc">Tutoriales</span></a>. <strong>No se crea ningún paquete adicional</strong> ni se cambia
-el servidor C++ de UFACTORY. El cliente Python usa <code class="docutils literal notranslate"><span class="pre">rclpy</span></code> para enviar
-las mismas solicitudes que <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">service</span> <span class="pre">call</span></code>. Se mantienen los nodos
-publicador, suscriptor y demás ejercicios que ya estén en el paquete.</p>
+en <a class="reference internal" href="tutoriales.html"><span class="doc">Tutoriales</span></a>.</p>
 <p><strong>Paso 1. Incorporar los archivos al paquete que ya existe</strong></p>
-<p>En el ZIP del curso se incluyen los archivos Python sueltos en
-<code class="docutils literal notranslate"><span class="pre">ejemplos_ros2/archivos_para_mi_pkg_python/</span></code>; no son otro paquete.
-En la raíz del proyecto descargado, copia los archivos siguiendo estas rutas
-(o escribe los códigos completos que aparecen a continuación):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Ejecutar desde la raíz del proyecto de documentación descargado</span>
-cp<span class="w"> </span>ejemplos_ros2/archivos_para_mi_pkg_python/cliente_plan_*.py<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>~/ros2_ws/src/mi_pkg_python/mi_pkg_python/
-</pre></div>
-</div>
-<p>La estructura <strong>existente</strong> quedará así, sin borrar sus archivos anteriores:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>~/ros2_ws/src/mi_pkg_python/
 ├── package.xml
 ├── setup.py
@@ -586,8 +584,7 @@ cp<span class="w"> </span>ejemplos_ros2/archivos_para_mi_pkg_python/cliente_plan
 │   ├── __init__.py
 │   ├── publicador.py             # De las clases anteriores
 │   ├── suscriptor.py             # De las clases anteriores
-│   ├── formato.py                # Monitor de práctica anterior
-│   ├── monitor_articular.py      # Monitor de práctica anterior
+│   ├── ...                       # Prácticas
 │   ├── cliente_plan_articular.py # Nuevo cliente
 │   ├── cliente_plan_pose.py      # Nuevo cliente
 │   └── cliente_plan_lineal.py    # Nuevo cliente
@@ -616,11 +613,11 @@ las que ya estén presentes:</p>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">xarm_msgs</span></code> proporciona <code class="docutils literal notranslate"><span class="pre">PlanJoint</span></code>, <code class="docutils literal notranslate"><span class="pre">PlanPose</span></code>, <code class="docutils literal notranslate"><span class="pre">PlanExec</span></code> y
-<code class="docutils literal notranslate"><span class="pre">PlanSingleStraight</span></code>; <code class="docutils literal notranslate"><span class="pre">geometry_msgs</span></code> proporciona <code class="docutils literal notranslate"><span class="pre">Pose</span></code> y
-<code class="docutils literal notranslate"><span class="pre">tf2_ros</span></code> permite conocer la pose actual mediante transformaciones TF2.
-No agregues aquí <code class="docutils literal notranslate"><span class="pre">xarm_api</span></code> como dependencia del controlador físico: las
-prácticas trabajan con el servidor <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code> en modo fake. El paquete
-<code class="docutils literal notranslate"><span class="pre">xarm_msgs</span></code> debe estar en el mismo workspace o instalado correctamente,
+<code class="docutils literal notranslate"><span class="pre">PlanSingleStraight</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">geometry_msgs</span></code> proporciona <code class="docutils literal notranslate"><span class="pre">Pose</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">tf2_ros</span></code> permite conocer la pose actual mediante transformaciones TF2.</p>
+<p>las prácticas trabajan con el servidor <code class="docutils literal notranslate"><span class="pre">xarm_planner</span></code> en modo fake.</p>
+<p>El paquete <code class="docutils literal notranslate"><span class="pre">xarm_msgs</span></code> debe estar en el mismo workspace o instalado correctamente,
 como parte de la compilación de <code class="docutils literal notranslate"><span class="pre">xarm_ros2</span></code>.</p>
 <p><strong>Paso 3. Registrar los clientes en ``setup.py``</strong></p>
 <p>Abre:</p>
@@ -642,13 +639,6 @@ registraste <code class="docutils literal notranslate"><span class="pre">publica
 <span class="p">},</span>
 </pre></div>
 </div>
-<p>Este es <strong>solo el apartado ``entry_points``</strong>, no un reemplazo de todo
-<code class="docutils literal notranslate"><span class="pre">setup.py</span></code>. Conserva cualquier otro ejecutable previamente registrado.
-Cada entrada sigue el patrón
-<code class="docutils literal notranslate"><span class="pre">nombre_ejecutable</span> <span class="pre">=</span> <span class="pre">nombre_paquete.nombre_archivo:funcion_principal</span></code>.</p>
-<p>Si ya has integrado el monitor articular del curso, <strong>conserva su entrada</strong>
-<code class="docutils literal notranslate"><span class="pre">monitor_articular</span></code>. Para poder lanzarlo por <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">launch</span></code> también
-verifica que <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> instale los archivos <code class="docutils literal notranslate"><span class="pre">.launch.py</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Agrega esta importación al inicio de setup.py, si no existe:</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">glob</span><span class="w"> </span><span class="kn">import</span> <span class="n">glob</span>
 
@@ -789,18 +779,9 @@ posiciones articulares <strong>en radianes</strong>.</p></li>
 <span class="w">  </span>--target<span class="w"> </span><span class="m">0</span>.25<span class="w"> </span>-0.3<span class="w"> </span><span class="m">0</span>.0<span class="w"> </span><span class="m">0</span>.0<span class="w"> </span><span class="m">0</span>.0<span class="w"> </span><span class="m">0</span>.0<span class="w"> </span>--execute
 </pre></div>
 </div>
-<div class="admonition important">
-<p class="admonition-title">Importante</p>
-<p>Este cliente <strong>no comprueba automáticamente</strong> que el hardware sea fake.
-Confirma <code class="docutils literal notranslate"><span class="pre">UFRobotFakeSystemHardware</span></code> con
-<code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">control</span> <span class="pre">list_hardware_components</span></code> antes de usar <code class="docutils literal notranslate"><span class="pre">--execute</span></code>.
-Un proceso de planificación y otro cliente que ejecuten simultáneamente
-pueden sobrescribir el último plan del servidor; realiza la práctica
-secuencialmente.</p>
-</div>
 </section>
 <section id="enviar-una-posicion-y-orientacion-pose-cartesiana">
-<h2>7. Enviar una posición y orientación (pose cartesiana)<a class="headerlink" href="#enviar-una-posicion-y-orientacion-pose-cartesiana" title="Link to this heading"></a></h2>
+<h3>2. Enviar una posición y orientación (pose cartesiana)<a class="headerlink" href="#enviar-una-posicion-y-orientacion-pose-cartesiana" title="Link to this heading"></a></h3>
 <p>Hasta ahora se programaron objetivos para las seis articulaciones mediante
 <code class="docutils literal notranslate"><span class="pre">/xarm_joint_plan</span></code>. Para solicitar directamente dónde debe llegar el
 <strong>efector final</strong> utilizamos <code class="docutils literal notranslate"><span class="pre">/xarm_pose_plan</span></code>. MoveIt calcula las
@@ -1050,7 +1031,7 @@ automáticamente el resultado.</p></li>
 <p>El siguiente apartado estudia esa diferencia con detalle.</p>
 </section>
 <section id="ptp-frente-a-movimiento-cartesiano-rectilineo">
-<h2>8. PTP frente a movimiento cartesiano rectilíneo<a class="headerlink" href="#ptp-frente-a-movimiento-cartesiano-rectilineo" title="Link to this heading"></a></h2>
+<h3>3. PTP frente a movimiento cartesiano rectilíneo<a class="headerlink" href="#ptp-frente-a-movimiento-cartesiano-rectilineo" title="Link to this heading"></a></h3>
 <p>Hasta aquí hemos solicitado una <strong>configuración articular</strong> de destino.
 El planificador de UFACTORY emplea <code class="docutils literal notranslate"><span class="pre">MoveGroupInterface</span></code>:</p>
 <ul class="simple">
@@ -1089,7 +1070,7 @@ colisiones y verificar la pose final. Una ampliación posible utiliza
 </div>
 </section>
 <section id="crear-b-a-partir-de-la-pose-actual-a-con-tf2">
-<h2>9. Crear B a partir de la pose actual A con TF2<a class="headerlink" href="#crear-b-a-partir-de-la-pose-actual-a-con-tf2" title="Link to this heading"></a></h2>
+<h3>4. Crear B a partir de la pose actual A con TF2<a class="headerlink" href="#crear-b-a-partir-de-la-pose-actual-a-con-tf2" title="Link to this heading"></a></h3>
 <p>En tu sesión el planificador informó:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Planning frame: world
 End effector link: link_eef
@@ -1232,74 +1213,9 @@ trayectoria <strong>geométrica</strong> del efector; no implica velocidad carte
 constante. El retemporizado y la ejecución son problemas relacionados, pero
 separados.</p>
 </section>
-<section id="resultados-y-preguntas-de-comprobacion">
-<h2>10. Resultados y preguntas de comprobación<a class="headerlink" href="#resultados-y-preguntas-de-comprobacion" title="Link to this heading"></a></h2>
-<table class="docutils align-default" id="id6">
-<caption><span class="caption-text">Registro del laboratorio</span><a class="headerlink" href="#id6" title="Link to this table"></a></caption>
-<colgroup>
-<col style="width: 33.0%" />
-<col style="width: 37.0%" />
-<col style="width: 30.0%" />
-</colgroup>
-<thead>
-<tr class="row-odd"><th class="head"><p>Evidencia</p></th>
-<th class="head"><p>Comando o lectura</p></th>
-<th class="head"><p>Resultado esperado</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Controladores</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">control</span> <span class="pre">list_controllers</span></code></p></td>
-<td><p>Dos controladores activos</p></td>
-</tr>
-<tr class="row-odd"><td><p>Estado inicial A</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/joint_states</span></code></p></td>
-<td><p>Seis posiciones numéricas</p></td>
-</tr>
-<tr class="row-even"><td><p>Planificación articular A/B</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/xarm_joint_plan</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">success:</span> <span class="pre">true</span></code> si hay plan válido</p></td>
-</tr>
-<tr class="row-odd"><td><p>Ejecución A/B</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/xarm_exec_plan</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">success:</span> <span class="pre">true</span></code> y cambio en <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Pose inicial cartesiana</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tf2_echo</span> <span class="pre">world</span> <span class="pre">link_eef</span></code></p></td>
-<td><p>Traslación y cuaternión</p></td>
-</tr>
-<tr class="row-odd"><td><p>Planificación por posición/orientación</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/xarm_pose_plan</span></code></p></td>
-<td><p>Booleano de planificación, no ejecución</p></td>
-</tr>
-<tr class="row-even"><td><p>Planificación rectilínea</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">/xarm_straight_plan</span></code></p></td>
-<td><p>Booleano; <strong>no</strong> certifica 100 %</p></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Preguntas y respuestas</strong></p>
-<ol class="arabic simple">
-<li><p>¿Qué diferencias existen entre <code class="docutils literal notranslate"><span class="pre">PlanJoint</span></code> y <code class="docutils literal notranslate"><span class="pre">PlanPose</span></code>? <strong>El primero
-expresa seis ángulos (rad); el segundo una posición XYZ (m) y un
-cuaternión (qx, qy, qz, qw)</strong>.</p></li>
-<li><p>¿Por qué una respuesta <code class="docutils literal notranslate"><span class="pre">success:</span> <span class="pre">true</span></code> de <code class="docutils literal notranslate"><span class="pre">/xarm_joint_plan</span></code> no
-significa que el robot se haya movido? <strong>Porque solo valida el plan</strong>.</p></li>
-<li><p>¿Cuál es el servidor y cuál es el cliente? <strong>Servidor:</strong>
-<code class="docutils literal notranslate"><span class="pre">xarm_planner_node</span></code>. <strong>Clientes:</strong> <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">service</span> <span class="pre">call</span></code> o nuestro nodo
-Python de AvigTech.</p></li>
-<li><p>¿Qué publica <code class="docutils literal notranslate"><span class="pre">/joint_states</span></code>? <strong>Los nombres, posiciones, velocidades y
-esfuerzos (si están disponibles)</strong> de las juntas.</p></li>
-<li><p>¿Por qué <code class="docutils literal notranslate"><span class="pre">xarm_pose_plan</span></code> no implica una recta A → B? <strong>Porque llama a
-``plan()`` para una meta cartesiana, sin imponer el camino geométrico</strong>.</p></li>
-<li><p>¿Qué herramienta se utiliza para una trayectoria recta? <strong>El servicio
-``/xarm_straight_plan`` basado en ``computeCartesianPath()``</strong>.</p></li>
-<li><p>¿Por qué se debe revisar <code class="docutils literal notranslate"><span class="pre">fraction</span></code>? <strong>Porque el servidor de UFACTORY
-acepta fracciones desde 0,9 y un plan parcial no garantiza alcanzar B</strong>.</p></li>
-</ol>
 </section>
 <section id="referencias-tecnicas">
-<h2>11. Referencias técnicas<a class="headerlink" href="#referencias-tecnicas" title="Link to this heading"></a></h2>
+<h2>Referencias técnicas<a class="headerlink" href="#referencias-tecnicas" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/xArm-Developer/xarm_ros2/tree/jazzy">Repositorio xarm_ros2 (rama Jazzy)</a>.</p></li>
 <li><p><a class="reference external" href="https://github.com/xArm-Developer/xarm_ros2/blob/jazzy/xarm_planner/src/xarm_planner_node.cpp">xarm_planner_node.cpp (servidores y callbacks)</a>.</p></li>
@@ -1308,13 +1224,6 @@ acepta fracciones desde 0,9 y un plan parcial no garantiza alcanzar B</strong>.<
 <li><p><a class="reference external" href="https://github.com/xArm-Developer/xarm_ros2/blob/jazzy/xarm_msgs/srv/PlanSingleStraight.srv">PlanSingleStraight.srv</a>.</p></li>
 <li><p><a class="reference external" href="https://moveit.picknik.ai/main/api/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html">MoveGroupInterface::computeCartesianPath()</a>.</p></li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">Nota</p>
-<p>Las lecciones futuras abordarán en profundidad <strong>acciones ROS 2,
-cinemática y programación de planificación personalizada</strong>. Esta unidad
-se limita a identificar sus interfaces y demostrar el uso de servicios
-y estados articulares en un entorno sin hardware físico.</p>
-</div>
 </section>
 </section>
 
@@ -1323,7 +1232,7 @@ y estados articulares en un entorno sin hardware físico.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pie de página">
         <a href="tutoriales.html" class="btn btn-neutral float-left" title="Tutoriales" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
-        <a href="../tema_3/dispositivos2.html" class="btn btn-neutral float-right" title="Estructura de programación MQTT con Mosquitto y Python" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="../tema_3/dispositivos2.html" class="btn btn-neutral float-right" title="1. Fundamentos generales de MQTT" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

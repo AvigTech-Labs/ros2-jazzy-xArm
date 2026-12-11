@@ -49,10 +49,9 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introducción y puesta en marcha</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">¿Qué es ROS2?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">Introducción a ROS2</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/ubuntu_git.html">Ubuntu y GitHub</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/instalacionROS2.html">Instalación de ROS 2 Jazzy en Ubuntu 24.04</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_1/compatibilidad_jazzy.html">Compatibilidad, dependencias y validación en Jazzy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_1/xarm_instalacion.html">Instalación de xArm ROS 2 para Jazzy</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Fundamentos ROS 2 aplicados al xArm 6</span></p>
@@ -67,7 +66,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#significado-de-los-elementos-de-python">Significado de los elementos de Python</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#publicadores-y-suscriptores-comunicacion-por-topicos">Publicadores y suscriptores: comunicación por tópicos</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#topics">Topics</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#estructura-del-publicador">Estructura del publicador</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#estructura-del-suscriptor">Estructura del suscriptor</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#remapeo-de-temas">Remapeo de temas</a></li>
@@ -86,19 +85,31 @@
 <li class="toctree-l3"><a class="reference internal" href="#spin-executors-y-grupos-de-callbacks">Spin, executors y grupos de callbacks</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#parametros-configurar-nodos-sin-editar-el-programa">Parámetros: configurar nodos sin editar el programa</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#launch-ejecutar-y-parametrizar-varios-nodos">Launch: ejecutar y parametrizar varios nodos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#parametros">Parámetros</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#launch">Launch:</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="tutoriales.html">Tutoriales</a></li>
-<li class="toctree-l1"><a class="reference internal" href="xarm_practicas.html">Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico</a></li>
+<li class="toctree-l1"><a class="reference internal" href="xarm_practicas.html">xArm 6 aplicaciones</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">Estructura de programación MQTT con Mosquitto y Python</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">1. Fundamentos generales de MQTT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/modelo_digital.html">Modelo digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/moveIt.html">MoveIt 2 en ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/gemelo_digital.html">Gemelo Digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_modelo.html">Práctica xArm: URDF, Xacro, TF2 y control</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_moveit.html">Práctica xArm: planificación con MoveIt 2</a></li>
@@ -304,7 +315,6 @@ ignora usualmente</p></td>
 </tr>
 </tbody>
 </table>
-<hr class="docutils" />
 <p><strong>Resumen para crear un paquete Python completo</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>pkg<span class="w"> </span>create<span class="w"> </span>py_listener_pkg<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build-type<span class="w"> </span>ament_python<span class="w"> </span><span class="se">\</span>
@@ -461,8 +471,8 @@ correctamente la inicialización y el cierre.</p>
 </div>
 </section>
 </section>
-<section id="publicadores-y-suscriptores-comunicacion-por-topicos">
-<h2>Publicadores y suscriptores: comunicación por tópicos<a class="headerlink" href="#publicadores-y-suscriptores-comunicacion-por-topicos" title="Link to this heading"></a></h2>
+<section id="topics">
+<h2>Topics<a class="headerlink" href="#topics" title="Link to this heading"></a></h2>
 <p>En una comunicación por tópicos, el publicador envía mensajes y uno o varios
 suscriptores pueden recibirlos. <strong>El nombre del tópico, el tipo de mensaje y
 la compatibilidad de QoS</strong> deben coincidir para que exista intercambio.</p>
@@ -626,7 +636,6 @@ necesidad de cambiar el código</strong> del nodo. Para hacerlo se usa:</p>
 <div><p>“Cuando este nodo publique en <code class="docutils literal notranslate"><span class="pre">/cmd_vel</span></code>, en realidad envíalo a
 <code class="docutils literal notranslate"><span class="pre">/turtle1/cmd_vel</span></code>.”</p>
 </div></blockquote>
-<hr class="docutils" />
 <p>¿Por qué es útil el remapeo?</p>
 <ul class="simple">
 <li><p>Evita modificar el código fuente de los nodos.</p></li>
@@ -1254,8 +1263,8 @@ tópicos, permitiendo tareas de larga duración con control dinámico.</p>
 </ul>
 </section>
 </section>
-<section id="parametros-configurar-nodos-sin-editar-el-programa">
-<h2>Parámetros: configurar nodos sin editar el programa<a class="headerlink" href="#parametros-configurar-nodos-sin-editar-el-programa" title="Link to this heading"></a></h2>
+<section id="parametros">
+<h2>Parámetros<a class="headerlink" href="#parametros" title="Link to this heading"></a></h2>
 <p>Un parámetro debe declararse antes de consultarse en el esquema básico de
 <code class="docutils literal notranslate"><span class="pre">rclpy</span></code>. Puede recibir un valor inicial y ser sobrescrito al lanzar el nodo.</p>
 <div class="literal-block-wrapper docutils container" id="id13">
@@ -1312,8 +1321,8 @@ parámetro llamado <code class="docutils literal notranslate"><span class="pre">
 un timer existente: el programa tendría que aplicar ese cambio.</p>
 </div>
 </section>
-<section id="launch-ejecutar-y-parametrizar-varios-nodos">
-<h2>Launch: ejecutar y parametrizar varios nodos<a class="headerlink" href="#launch-ejecutar-y-parametrizar-varios-nodos" title="Link to this heading"></a></h2>
+<section id="launch">
+<h2>Launch:<a class="headerlink" href="#launch" title="Link to this heading"></a></h2>
 <p>El archivo <code class="docutils literal notranslate"><span class="pre">.launch.py</span></code> describe <strong>qué ejecutables se iniciarán</strong>, sus
 nombres, parámetros y remapeos. <code class="docutils literal notranslate"><span class="pre">launch</span></code> <strong>no es un nodo ROS 2 por sí mismo</strong>.</p>
 <div class="literal-block-wrapper docutils container" id="id14">

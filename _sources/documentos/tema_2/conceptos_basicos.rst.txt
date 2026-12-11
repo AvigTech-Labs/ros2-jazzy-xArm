@@ -2,7 +2,7 @@ Conceptos Básicos
 =================
 
 Espacio de trabajo
-------------------
+-------------------
 
 ¿Qué es un espacio de trabajo en ROS 2?
 
@@ -104,7 +104,7 @@ O para limpiar todo:
 
 
 Paquetes
---------
+---------
 
 **¿Qué son los paquetes?**
 
@@ -150,8 +150,6 @@ las siguientes argumentos :
 | ``--description``            | Agrega la descripción del paquete, se |
 |                              | ignora usualmente                     |
 +------------------------------+---------------------------------------+
-
---------------
 
 **Resumen para crear un paquete Python completo**
 
@@ -298,8 +296,8 @@ Listar nodos activos:
 
    ros2 node list
 
-Publicadores y suscriptores: comunicación por tópicos
---------------------------------------------------------
+Topics
+---------
 
 En una comunicación por tópicos, el publicador envía mensajes y uno o varios
 suscriptores pueden recibirlos. **El nombre del tópico, el tipo de mensaje y
@@ -490,8 +488,6 @@ Esto se entiende como:
    “Cuando este nodo publique en ``/cmd_vel``, en realidad envíalo a
    ``/turtle1/cmd_vel``.”
 
---------------
-
 ¿Por qué es útil el remapeo?
 
 - Evita modificar el código fuente de los nodos.
@@ -500,7 +496,7 @@ Esto se entiende como:
 - Facilita pruebas rápidas con distintos sistemas.
 
 Servicios
----------
+----------
 
 Un **servicio** en ROS 2 es una operación remota que sigue un patrón de
 **llamada y respuesta** (request-response).
@@ -1086,8 +1082,8 @@ tópicos, permitiendo tareas de larga duración con control dinámico.
 - ``moveit_msgs/action/MoveGroup``
 - ``lifecycle_msgs/action/Transition``
 
-Parámetros: configurar nodos sin editar el programa
------------------------------------------------------
+Parámetros
+-----------
 
 Un parámetro debe declararse antes de consultarse en el esquema básico de
 ``rclpy``. Puede recibir un valor inicial y ser sobrescrito al lanzar el nodo.
@@ -1145,8 +1141,8 @@ Un parámetro debe declararse antes de consultarse en el esquema básico de
    parámetro llamado ``frecuencia_hz`` no reconfiguraría automáticamente
    un timer existente: el programa tendría que aplicar ese cambio.
 
-Launch: ejecutar y parametrizar varios nodos
----------------------------------------------
+Launch:
+--------
 
 El archivo ``.launch.py`` describe **qué ejecutables se iniciarán**, sus
 nombres, parámetros y remapeos. ``launch`` **no es un nodo ROS 2 por sí mismo**.

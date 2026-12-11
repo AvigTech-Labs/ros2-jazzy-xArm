@@ -20,7 +20,6 @@ Contenido del curso
    documentos/tema_0/intro
    documentos/tema_1/ubuntu_git
    documentos/tema_1/instalacionROS2
-   documentos/tema_1/compatibilidad_jazzy
    documentos/tema_1/xarm_instalacion
 
 .. toctree::
@@ -36,9 +35,9 @@ Contenido del curso
    :caption: Dispositivos y modelos robóticos
    
    documentos/tema_3/dispositivos2
-   documentos/tema_4/drivers
    documentos/tema_4/modelo_digital
    documentos/tema_4/moveIt
+   documentos/tema_4/drivers
    documentos/tema_4/gemelo_digital
    documentos/tema_4/xarm_modelo
    documentos/tema_4/xarm_moveit

@@ -1,5 +1,5 @@
 Instalación de ROS 2 Jazzy en Ubuntu 24.04
-==========================================
+===========================================
 
 Este repositorio utiliza **Ubuntu 24.04 LTS Noble Numbat** y **ROS 2 Jazzy Jalisco**.
 Ambos forman la plataforma objetivo de la capacitación. Jazzy es una distribución
@@ -8,15 +8,16 @@ LTS con soporte previsto hasta mayo de 2029.
 .. important::
 
    Los comandos siguientes están destinados a Ubuntu **24.04** de 64 bits
-   (``amd64`` o ``arm64``). No se recomienda combinar entornos Humble y Jazzy en una
-   misma terminal. En una instalación ya existente, revisa primero las
-   fuentes APT para evitar repositorios ROS duplicados.
+   (``amd64`` o ``arm64``).
 
 `Documentación oficial: instalación de Jazzy por paquetes DEB
 <https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html>`__.
 
+Instalación
+------------
+
 1. Verificar versión y configuración regional
----------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -32,7 +33,7 @@ LTS con soporte previsto hasta mayo de 2029.
 Usa una terminal nueva tras modificar la configuración regional.
 
 2. Incorporar el repositorio de ROS 2
--------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 La configuración actual recomendada emplea ``ros2-apt-source`` y evita
 mantener manualmente el archivo ``ros2.list`` y su clave GPG.
@@ -52,7 +53,7 @@ mantener manualmente el archivo ``ros2.list`` y su clave GPG.
    repositorios antiguos junto con esta configuración.
 
 3. Instalar ROS 2 Jazzy
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -67,7 +68,7 @@ paquetes. Para un equipo sin entorno gráfico se puede instalar
 ``ros-jazzy-ros-base`` en lugar de la edición Desktop.
 
 4. Inicializar dependencias del workspace
------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -78,7 +79,7 @@ Si ``rosdep init`` informa que ya está inicializado, no es un error:
 continúa con ``rosdep update``.
 
 5. Configurar la terminal
--------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -96,7 +97,7 @@ En una terminal nueva, ejecuta ``echo $ROS_DISTRO``. El resultado esperado es
 ``jazzy``.
 
 6. Verificar con un publicador y un suscriptor
-----------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En la primera terminal:
 
@@ -114,15 +115,58 @@ Deben aparecer mensajes publicados y recibidos. Finaliza con ``Ctrl+C``.
 
 
 7. Dependencias Python externas y entornos virtuales
-----------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Ubuntu 24.04 usa Python 3.12 y protege su intérprete del sistema según
 PEP 668. **No uses** ``sudo pip`` ni ``--break-system-packages`` para
 instalar dependencias de los ejemplos.
 
-.. warning::
+Compatibilidad, dependencias y validación en Jazzy
+---------------------------------------------------
 
-   Si construyes paquetes Python de ROS que necesiten dependencias del
-   entorno virtual, activa el entorno **antes** de ``colcon build``.
-   No instales otra distribución de ``rclpy`` desde PyPI ni mezcles
-   intérpretes Python con ROS Jazzy.
+Versiones y dependencias
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table:: Plataforma de referencia
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Componente
+     - Recomendación
+   * - Ubuntu
+     - 24.04 LTS, arquitectura amd64 o arm64
+   * - ROS2
+     - Jazzy
+   * - Python
+     - 3.12 del sistema, paquetes ROS mediante APT
+   * - Compilación
+     - ``colcon``, ``ament_python`` / ``ament_cmake``, ``rosdep``
+   * - MQTT
+     - Paho MQTT 2.x, ``CallbackAPIVersion.VERSION2``
+   * - ESP32
+     - Firmware para ESP32 Arduino core 3.x
+
+Instalación típica de componentes robóticos
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: bash
+
+   sudo apt update
+   sudo apt install -y ros-jazzy-xacro \
+       ros-jazzy-joint-state-publisher-gui \
+       ros-jazzy-robot-state-publisher \
+       ros-jazzy-tf2-tools ros-jazzy-py-trees \
+       ros-jazzy-py-trees-ros python3-opencv python3-yaml
+
+Si falta un paquete APT en una arquitectura concreta, consúltalo en el
+`índice oficial de paquetes <https://index.ros.org/>`__ y adapta el
+método de instalación, sin mezclar distribuciones de ROS.
+
+
+Fuentes oficiales
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- `ROS 2 Jazzy: instalación <https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html>`__.
+- `Tutoriales ROS 2 Jazzy <https://docs.ros.org/en/jazzy/Tutorials.html>`__.
+- `Paho MQTT: migración a API 2 <https://eclipse.dev/paho/files/paho.mqtt.python/html/migrations.html>`__.
+- `PEP 668: entornos Python gestionados externamente <https://peps.python.org/pep-0668/>`__.

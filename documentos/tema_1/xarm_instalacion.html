@@ -25,7 +25,7 @@
     <link rel="index" title="Índice" href="../../genindex.html" />
     <link rel="search" title="Búsqueda" href="../../search.html" />
     <link rel="next" title="Conceptos Básicos" href="../tema_2/conceptos_basicos.html" />
-    <link rel="prev" title="Compatibilidad, dependencias y validación en Jazzy" href="compatibilidad_jazzy.html" /> 
+    <link rel="prev" title="Instalación de ROS 2 Jazzy en Ubuntu 24.04" href="instalacionROS2.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -49,20 +49,25 @@
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <p class="caption" role="heading"><span class="caption-text">Introducción y puesta en marcha</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">¿Qué es ROS2?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_0/intro.html">Introducción a ROS2</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ubuntu_git.html">Ubuntu y GitHub</a></li>
 <li class="toctree-l1"><a class="reference internal" href="instalacionROS2.html">Instalación de ROS 2 Jazzy en Ubuntu 24.04</a></li>
-<li class="toctree-l1"><a class="reference internal" href="compatibilidad_jazzy.html">Compatibilidad, dependencias y validación en Jazzy</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Instalación de xArm ROS 2 para Jazzy</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#verificar-el-entorno">0. Verificar el entorno</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#preparar-un-espacio-de-trabajo">1. Preparar un espacio de trabajo</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#preparar-las-herramientas">2. Preparar las herramientas</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#clonar-la-rama-correcta">3. Clonar la rama correcta</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#resolver-dependencias-y-compilar">4. Resolver dependencias y compilar</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#resolver-incompatibilidades-de-gazebo-harmonic-en-jazzy">5. Resolver incompatibilidades de Gazebo Harmonic en Jazzy</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#primera-ejecucion-solo-visualizacion">6. Primera ejecución: solo visualización</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#segunda-ejecucion-planificacion-con-moveit-2">7. Segunda ejecución: planificación con MoveIt 2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#lectura-oficial">Lectura oficial</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#instalacion">Instalación</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#verificar-el-entorno">0. Verificar el entorno</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#preparar-un-espacio-de-trabajo">1. Preparar un espacio de trabajo</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#preparar-las-herramientas">2. Preparar las herramientas</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#clonar-la-rama-correcta">3. Clonar la rama correcta</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#resolver-dependencias-y-compilar">4. Resolver dependencias y compilar</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#resolver-incompatibilidades-de-gazebo-harmonic-en-jazzy">5. Resolver incompatibilidades de Gazebo Harmonic en Jazzy</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#lanzamiento">Lanzamiento</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#primera-ejecucion-solo-visualizacion">1. Primera ejecución: solo visualización</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#segunda-ejecucion-planificacion-con-moveit-2">2. Segunda ejecución: planificación con MoveIt 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#lectura-oficial">Lectura oficial</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -70,14 +75,26 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../tema_2/conceptos_basicos.html">Conceptos Básicos</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_2/tutoriales.html">Tutoriales</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_2/xarm_practicas.html">Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_2/xarm_practicas.html">xArm 6 aplicaciones</a></li>
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">Estructura de programación MQTT con Mosquitto y Python</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html">1. Fundamentos generales de MQTT</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/modelo_digital.html">Modelo digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/moveIt.html">MoveIt 2 en ROS 2 Jazzy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tema_4/drivers.html">Drivers para Steppers</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/gemelo_digital.html">Gemelo Digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_modelo.html">Práctica xArm: URDF, Xacro, TF2 y control</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../tema_4/xarm_moveit.html">Práctica xArm: planificación con MoveIt 2</a></li>
@@ -117,8 +134,10 @@
   <section id="instalacion-de-xarm-ros-2-para-jazzy">
 <h1>Instalación de xArm ROS 2 para Jazzy<a class="headerlink" href="#instalacion-de-xarm-ros-2-para-jazzy" title="Link to this heading"></a></h1>
 <p>Repositorio oficial <a class="reference external" href="https://github.com/xArm-Developer/xarm_ros2/tree/jazzy">xarm_ros2</a>.</p>
+<section id="instalacion">
+<h2>Instalación<a class="headerlink" href="#instalacion" title="Link to this heading"></a></h2>
 <section id="verificar-el-entorno">
-<h2>0. Verificar el entorno<a class="headerlink" href="#verificar-el-entorno" title="Link to this heading"></a></h2>
+<h3>0. Verificar el entorno<a class="headerlink" href="#verificar-el-entorno" title="Link to this heading"></a></h3>
 <p>Abre una terminal nueva:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$ROS_DISTRO</span><span class="s2">"</span><span class="w">    </span><span class="c1"># Debe imprimir jazzy</span>
 lsb_release<span class="w"> </span>-rs<span class="w">       </span><span class="c1"># Debe imprimir 24.04</span>
@@ -127,7 +146,7 @@ python3<span class="w"> </span>--version<span class="w">     </span><span class=
 </div>
 </section>
 <section id="preparar-un-espacio-de-trabajo">
-<h2>1. Preparar un espacio de trabajo<a class="headerlink" href="#preparar-un-espacio-de-trabajo" title="Link to this heading"></a></h2>
+<h3>1. Preparar un espacio de trabajo<a class="headerlink" href="#preparar-un-espacio-de-trabajo" title="Link to this heading"></a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/ros2_ws/src
 <span class="nb">cd</span><span class="w"> </span>~/ros2_ws
 colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install
@@ -161,7 +180,7 @@ colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install
 </div>
 </section>
 <section id="preparar-las-herramientas">
-<h2>2. Preparar las herramientas<a class="headerlink" href="#preparar-las-herramientas" title="Link to this heading"></a></h2>
+<h3>2. Preparar las herramientas<a class="headerlink" href="#preparar-las-herramientas" title="Link to this heading"></a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
 sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>python3-colcon-common-extensions<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>python3-rosdep<span class="w"> </span>ros-jazzy-moveit<span class="w"> </span>ros-jazzy-ros2-control<span class="w"> </span><span class="se">\</span>
@@ -174,7 +193,7 @@ rosdep<span class="w"> </span>update<span class="w"> </span><span class="c1"># R
 <code class="docutils literal notranslate"><span class="pre">rosdep</span></code> antes de construir el workspace.</p>
 </section>
 <section id="clonar-la-rama-correcta">
-<h2>3. Clonar la rama correcta<a class="headerlink" href="#clonar-la-rama-correcta" title="Link to this heading"></a></h2>
+<h3>3. Clonar la rama correcta<a class="headerlink" href="#clonar-la-rama-correcta" title="Link to this heading"></a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/ros2_ws/src
 git<span class="w"> </span>clone<span class="w"> </span>-b<span class="w"> </span>jazzy<span class="w"> </span>--recursive<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>https://github.com/xArm-Developer/xarm_ros2.git
@@ -192,7 +211,7 @@ necesita submódulos Git. Si ya clonaste sin <code class="docutils literal notra
 </div>
 </section>
 <section id="resolver-dependencias-y-compilar">
-<h2>4. Resolver dependencias y compilar<a class="headerlink" href="#resolver-dependencias-y-compilar" title="Link to this heading"></a></h2>
+<h3>4. Resolver dependencias y compilar<a class="headerlink" href="#resolver-dependencias-y-compilar" title="Link to this heading"></a></h3>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/ros2_ws
 rosdep<span class="w"> </span>install<span class="w"> </span>--from-paths<span class="w"> </span>src<span class="w"> </span>--ignore-src<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>--rosdistro<span class="w"> </span>jazzy<span class="w"> </span>-y
@@ -208,7 +227,7 @@ Consulta el README de la <strong>rama jazzy</strong> si cambian las dependencias
 </div>
 </section>
 <section id="resolver-incompatibilidades-de-gazebo-harmonic-en-jazzy">
-<h2>5. Resolver incompatibilidades de Gazebo Harmonic en Jazzy<a class="headerlink" href="#resolver-incompatibilidades-de-gazebo-harmonic-en-jazzy" title="Link to this heading"></a></h2>
+<h3>5. Resolver incompatibilidades de Gazebo Harmonic en Jazzy<a class="headerlink" href="#resolver-incompatibilidades-de-gazebo-harmonic-en-jazzy" title="Link to this heading"></a></h3>
 <p>Al compilar la rama <code class="docutils literal notranslate"><span class="pre">jazzy</span></code> del fabricante puede aparecer el error:</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>CMake Error at CMakeLists.txt:20 (find_package):
   Could not find a package configuration file provided by "gz-sim8"
@@ -296,8 +315,11 @@ posteriores. Antes de aplicar un parche local compara la rama
 <code class="docutils literal notranslate"><span class="pre">jazzy</span></code> instalada y su <code class="docutils literal notranslate"><span class="pre">CMakeLists.txt</span></code> con el código actualizado.</p>
 </div>
 </section>
+</section>
+<section id="lanzamiento">
+<h2>Lanzamiento<a class="headerlink" href="#lanzamiento" title="Link to this heading"></a></h2>
 <section id="primera-ejecucion-solo-visualizacion">
-<h2>6. Primera ejecución: solo visualización<a class="headerlink" href="#primera-ejecucion-solo-visualizacion" title="Link to this heading"></a></h2>
+<h3>1. Primera ejecución: solo visualización<a class="headerlink" href="#primera-ejecucion-solo-visualizacion" title="Link to this heading"></a></h3>
 <p>En una terminal nueva ejecuta:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>xarm_description<span class="w"> </span>xarm6_rviz_display.launch.py
 </pre></div>
@@ -315,7 +337,7 @@ ros2<span class="w"> </span>param<span class="w"> </span>list
 namespace.</p>
 </section>
 <section id="segunda-ejecucion-planificacion-con-moveit-2">
-<h2>7. Segunda ejecución: planificación con MoveIt 2<a class="headerlink" href="#segunda-ejecucion-planificacion-con-moveit-2" title="Link to this heading"></a></h2>
+<h3>2. Segunda ejecución: planificación con MoveIt 2<a class="headerlink" href="#segunda-ejecucion-planificacion-con-moveit-2" title="Link to this heading"></a></h3>
 <p>Cierra la sesión de visualización anterior antes de lanzar el ejemplo
 siguiente, para evitar nodos y controladores duplicados.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2<span class="w"> </span>launch<span class="w"> </span>xarm_moveit_config<span class="w"> </span>xarm6_moveit_fake.launch.py
@@ -340,8 +362,9 @@ colcon<span class="w"> </span>list<span class="w"> </span>--names-only<span clas
 desde <code class="docutils literal notranslate"><span class="pre">~/ros2_ws</span></code> y vuelve a cargar <code class="docutils literal notranslate"><span class="pre">install/setup.bash</span></code>.</p>
 </section>
 <section id="lectura-oficial">
-<h2>Lectura oficial<a class="headerlink" href="#lectura-oficial" title="Link to this heading"></a></h2>
+<h3>Lectura oficial<a class="headerlink" href="#lectura-oficial" title="Link to this heading"></a></h3>
 <p><a class="reference external" href="https://github.com/xArm-Developer/xarm_ros2/blob/jazzy/ReadMe.md">README de xarm_ros2 — rama jazzy</a>.</p>
+</section>
 </section>
 </section>
 
@@ -349,7 +372,7 @@ desde <code class="docutils literal notranslate"><span class="pre">~/ros2_ws</sp
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Pie de página">
-        <a href="compatibilidad_jazzy.html" class="btn btn-neutral float-left" title="Compatibilidad, dependencias y validación en Jazzy" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
+        <a href="instalacionROS2.html" class="btn btn-neutral float-left" title="Instalación de ROS 2 Jazzy en Ubuntu 24.04" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Anterior</a>
         <a href="../tema_2/conceptos_basicos.html" class="btn btn-neutral float-right" title="Conceptos Básicos" accesskey="n" rel="next">Siguiente <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
