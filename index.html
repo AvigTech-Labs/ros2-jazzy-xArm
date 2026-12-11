@@ -61,19 +61,7 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html">1. Fundamentos generales de MQTT</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
+<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html">MQTT y ROS2</a></li>
 <li class="toctree-l1"><a class="reference internal" href="documentos/tema_4/modelo_digital.html">Modelo digital</a></li>
 <li class="toctree-l1"><a class="reference internal" href="documentos/tema_4/moveIt.html">MoveIt 2 en ROS 2 Jazzy</a></li>
 <li class="toctree-l1"><a class="reference internal" href="documentos/tema_4/drivers.html">Drivers para Steppers</a></li>
@@ -187,47 +175,22 @@ conectan teoría, comandos, programación Python y planificación.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Dispositivos y modelos robóticos</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html">1. Fundamentos generales de MQTT</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#componentes-fundamentales">1.1. Componentes fundamentales</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#diferencia-entre-mqtt-mosquitto-y-paho">1.2. Diferencia entre MQTT, Mosquitto y Paho</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#topicos-y-jerarquia">1.3. Tópicos y jerarquía</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#payload-y-formatos">1.4. Payload y formatos</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#calidad-de-servicio-qos">1.5. Calidad de servicio: QoS</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#retain-keepalive-y-ultima-voluntad-lwt">1.6. Retain, keepalive y última voluntad (LWT)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#identificacion-sesiones-y-reconexion">1.7. Identificación, sesiones y reconexión</a></li>
+<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html">MQTT y ROS2</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#fundamentos-generales-de-mqtt">1. Fundamentos generales de MQTT</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#anatomia-de-un-programa-mqtt-en-python">2. Anatomía de un programa MQTT en Python</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#callbacks-de-paho-mqtt-2-x">2.1. Callbacks de Paho MQTT 2.x</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instrucciones-que-debe-reconocer-el-estudiante">2.2. Instrucciones que debe reconocer el estudiante</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instalacion-correcta-en-ubuntu-24-04">3. Instalación correcta en Ubuntu 24.04</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instalar-el-broker-y-los-clientes-de-terminal">3.1. Instalar el broker y los clientes de terminal</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#probar-mosquitto-sin-python">3.2. Probar Mosquitto sin Python</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instalar-la-biblioteca-python-paho-mqtt-2-x">3.3. Instalar la biblioteca Python Paho MQTT 2.x</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#comprobar-el-interprete-utilizado">3.4. Comprobar el intérprete utilizado</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#permitir-clientes-de-otros-equipos-opcional">3.5. Permitir clientes de otros equipos (opcional)</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-1-programa-suscriptor">4. Ejemplo 1: programa suscriptor</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-2-programa-publicador">5. Ejemplo 2: programa publicador</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-3-cliente-que-publica-y-se-suscribe">6. Ejemplo 3: cliente que publica y se suscribe</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#comparacion-de-los-tipos-de-programas">7. Comparación de los tipos de programas</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#integracion-general-de-mqtt-con-ros-2-jazzy">8. Integración general de MQTT con ROS 2 Jazzy</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#diferencia-entre-loop-start-y-rclpy-spin">8.1. Diferencia entre <code class="docutils literal notranslate"><span class="pre">loop_start()</span></code> y <code class="docutils literal notranslate"><span class="pre">rclpy.spin()</span></code></a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplo-minimo-de-puente-bidireccional">8.2. Ejemplo mínimo de puente bidireccional</a></li>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#verificacion-del-puente">8.3. Verificación del puente</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#diagnostico-y-problemas-frecuentes">9. Diagnóstico y problemas frecuentes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#arduino-ide-2-x-y-esp32-core-3-x">Arduino IDE 2.x y ESP32 core 3.x</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#instalacion">Instalación</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#acceso-a-puertos-usb">3. Acceso a puertos USB</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#ejemplos-de-uso">Ejemplos de Uso.</a></li>
-<li class="toctree-l1"><a class="reference internal" href="documentos/tema_3/dispositivos2.html#referencias-tecnicas">Referencias técnicas</a></li>
 <li class="toctree-l1"><a class="reference internal" href="documentos/tema_4/modelo_digital.html">Modelo digital</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="documentos/tema_4/modelo_digital.html#archivos-urdf-con-ros2">Archivos URDF con ROS2</a></li>
 <li class="toctree-l2"><a class="reference internal" href="documentos/tema_4/modelo_digital.html#archivos-xacro-en-ros-2">Archivos Xacro en ROS 2</a></li>
