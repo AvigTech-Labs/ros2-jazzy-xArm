@@ -3,8 +3,11 @@ Instalación de xArm ROS 2 para Jazzy
 
 Repositorio oficial `xarm_ros2 <https://github.com/xArm-Developer/xarm_ros2/tree/jazzy>`__.
 
+Instalación
+------------
+
 0. Verificar el entorno
------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Abre una terminal nueva:
 
@@ -16,7 +19,7 @@ Abre una terminal nueva:
 
 
 1. Preparar un espacio de trabajo
----------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -56,7 +59,7 @@ compilar, desde la raíz del workspace:
    source install/setup.bash
 
 2. Preparar las herramientas
-----------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -71,7 +74,7 @@ El repositorio puede requerir dependencias adicionales. Se resolverán con
 ``rosdep`` antes de construir el workspace.
 
 3. Clonar la rama correcta
---------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -90,7 +93,7 @@ El repositorio puede requerir dependencias adicionales. Se resolverán con
    ``git -C ~/ros2_ws/src/xarm_ros2 submodule update --init --recursive``.
 
 4. Resolver dependencias y compilar
------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -108,7 +111,7 @@ El repositorio puede requerir dependencias adicionales. Se resolverán con
 
 
 5. Resolver incompatibilidades de Gazebo Harmonic en Jazzy
-----------------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Al compilar la rama ``jazzy`` del fabricante puede aparecer el error:
 
@@ -219,8 +222,11 @@ antes de ajustar las dependencias declaradas.
    posteriores. Antes de aplicar un parche local compara la rama
    ``jazzy`` instalada y su ``CMakeLists.txt`` con el código actualizado.
 
-6. Primera ejecución: solo visualización
-----------------------------------------
+Lanzamiento 
+------------
+
+1. Primera ejecución: solo visualización
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En una terminal nueva ejecuta:
 
@@ -243,8 +249,8 @@ En otra terminal, con el mismo entorno activado:
 El nombre del tópico articular puede variar según el lanzamiento y
 namespace.
 
-7. Segunda ejecución: planificación con MoveIt 2
-------------------------------------------------
+2. Segunda ejecución: planificación con MoveIt 2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Cierra la sesión de visualización anterior antes de lanzar el ejemplo
 siguiente, para evitar nodos y controladores duplicados.
@@ -276,7 +282,7 @@ desde ``~/ros2_ws`` y vuelve a cargar ``install/setup.bash``.
 
 
 Lectura oficial
----------------
+~~~~~~~~~~~~~~~~
 
 `README de xarm_ros2 — rama jazzy
 <https://github.com/xArm-Developer/xarm_ros2/blob/jazzy/ReadMe.md>`__.

@@ -1,28 +1,15 @@
-Práctica xArm 6: ROS 2, MoveIt 2 y planificación sin robot físico
-===================================================================
-
-.. note::
-
-   Esta práctica se basa en **ROS 2 Jazzy, Ubuntu 24.04 y el xArm 6**.
-   Se utilizan exclusivamente los lanzamientos con hardware ``fake``.
-   No es necesario el manipulador físico, el driver ``xarm_api`` ni Gazebo.
-   La planificación no simula fuerzas, pares ni dinámica de contacto.
-
-**Objetivos de aprendizaje**
-
-- Diferenciar los lanzamientos de visualización, MoveIt 2, planificador y driver.
-- Identificar nodos, tópicos, mensajes, servicios y controladores **observados**.
-- Explicar la arquitectura cliente/servidor de ``xarm_planner``.
-- Planificar y ejecutar de forma controlada una trayectoria articular A → B.
-- Programar un cliente ``rclpy`` que sustituya ``ros2 service call``.
-- Comparar planificación articular/por pose con planificación cartesiana lineal.
+xArm 6 aplicaciones 
+====================
 
 **Prerrequisitos:** tener compilado ``xarm_ros2`` (rama ``jazzy``), disponer de
 ``~/ros2_ws`` y haber configurado la carga del entorno. Si no se configuró el
 ``~/.bashrc``, en una nueva terminal se requiere ``source ~/ros2_ws/install/setup.bash``.
 
+Acerca del repositorio
+-------------------------
+
 1. ¿Qué hace cada lanzamiento de xArm?
---------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 El fabricante ofrece diferentes puntos de entrada. **No se deben ejecutar al
 mismo tiempo** dos lanzamientos fake completos que compartan nombres de nodos,
@@ -69,8 +56,11 @@ La rama ``jazzy`` de UFACTORY define este segundo lanzamiento como una
 configuración que incluye el launch interno de MoveIt fake y habilita el
 planificador de servicios.
 
-2. Fundamentos: nodos, tópicos, mensajes y servicios
-----------------------------------------------------
+Fundamentos con xArm
+----------------------
+
+1. Fundamentos: nodos, tópicos, mensajes y servicios
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Nodo:** proceso o componente ROS 2 que realiza tareas concretas. Un mismo
 sistema puede contener un nodo de planificación, uno de control, otro de
@@ -112,8 +102,8 @@ plan; **no confirma la ejecución** del movimiento.
    namespaces y el lanzamiento seleccionado. Si no se ve algún servicio,
    espera la inicialización y vuelve a consultar.
 
-3. Análisis de los resultados reales del xArm 6
------------------------------------------------
+2. Análisis de los resultados reales del xArm 6
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Esta tabla utiliza las **salidas registradas en el equipo de prácticas**,
 no una lista hipotética de servicios. La última prueba confirmó la
@@ -211,8 +201,8 @@ de reconocimiento; no impide planificar. Los avisos de nodos duplicados y
 pérdida de mensajes requieren comprobar que no queden otros lanzamientos
 activos y observar si se repiten continuamente.
 
-4. Arquitectura de planificación y ejecución simuladas
-------------------------------------------------------
+3. Arquitectura de planificación y ejecución simuladas
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 El flujo que debemos comprender es el siguiente:
 
@@ -247,8 +237,8 @@ trayectoria encontrada por MoveIt no altera por sí sola las posiciones del
 robot. El hardware fake actualiza posiciones al procesar los comandos de
 trayectoria; RViz muestra ese estado, no un robot conectado.
 
-5. ¿Cómo funciona el servicio ``xarm_planner``?
------------------------------------------------
+4. ¿Cómo funciona el servicio ``xarm_planner``?
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``xarm_planner_node`` implementa los servidores. En la rama Jazzy se pueden
 consultar las siguientes interfaces de UFACTORY:
@@ -441,29 +431,16 @@ La diferencia teórica esperada en ``joint1`` es 0,25 rad (aprox. 14,32°),
 si ambos movimientos se ejecutan completamente. No se debe confundir un
 ``success: true`` de planificación con un movimiento ya realizado.
 
-6. Programar nuestro propio cliente ROS 2 con Python
-----------------------------------------------------
+Tutoriales con el xArm 6
+-------------------------
+
+1. Programar nuestro propio cliente ROS 2 con Python
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Utilizaremos el paquete principal ``mi_pkg_python``**, creado previamente
-en :doc:`tutoriales`. **No se crea ningún paquete adicional** ni se cambia
-el servidor C++ de UFACTORY. El cliente Python usa ``rclpy`` para enviar
-las mismas solicitudes que ``ros2 service call``. Se mantienen los nodos
-publicador, suscriptor y demás ejercicios que ya estén en el paquete.
+en :doc:`tutoriales`.
 
 **Paso 1. Incorporar los archivos al paquete que ya existe**
-
-En el ZIP del curso se incluyen los archivos Python sueltos en
-``ejemplos_ros2/archivos_para_mi_pkg_python/``; no son otro paquete.
-En la raíz del proyecto descargado, copia los archivos siguiendo estas rutas
-(o escribe los códigos completos que aparecen a continuación):
-
-.. code-block:: bash
-
-   # Ejecutar desde la raíz del proyecto de documentación descargado
-   cp ejemplos_ros2/archivos_para_mi_pkg_python/cliente_plan_*.py \
-       ~/ros2_ws/src/mi_pkg_python/mi_pkg_python/
-
-La estructura **existente** quedará así, sin borrar sus archivos anteriores:
 
 .. code-block:: text
 
@@ -476,8 +453,7 @@ La estructura **existente** quedará así, sin borrar sus archivos anteriores:
    │   ├── __init__.py
    │   ├── publicador.py             # De las clases anteriores
    │   ├── suscriptor.py             # De las clases anteriores
-   │   ├── formato.py                # Monitor de práctica anterior
-   │   ├── monitor_articular.py      # Monitor de práctica anterior
+   │   ├── ...                       # Prácticas 
    │   ├── cliente_plan_articular.py # Nuevo cliente
    │   ├── cliente_plan_pose.py      # Nuevo cliente
    │   └── cliente_plan_lineal.py    # Nuevo cliente
@@ -510,11 +486,15 @@ las que ya estén presentes:
    <exec_depend>launch_ros</exec_depend>
 
 ``xarm_msgs`` proporciona ``PlanJoint``, ``PlanPose``, ``PlanExec`` y
-``PlanSingleStraight``; ``geometry_msgs`` proporciona ``Pose`` y
+``PlanSingleStraight``
+
+``geometry_msgs`` proporciona ``Pose``
+
 ``tf2_ros`` permite conocer la pose actual mediante transformaciones TF2.
-No agregues aquí ``xarm_api`` como dependencia del controlador físico: las
-prácticas trabajan con el servidor ``xarm_planner`` en modo fake. El paquete
-``xarm_msgs`` debe estar en el mismo workspace o instalado correctamente,
+
+las prácticas trabajan con el servidor ``xarm_planner`` en modo fake. 
+
+El paquete ``xarm_msgs`` debe estar en el mismo workspace o instalado correctamente,
 como parte de la compilación de ``xarm_ros2``.
 
 **Paso 3. Registrar los clientes en ``setup.py``**
@@ -541,15 +521,6 @@ registraste ``publicador1`` y ``suscriptor1``, el bloque debe quedar:
            'cliente_plan_lineal = mi_pkg_python.cliente_plan_lineal:main',
        ],
    },
-
-Este es **solo el apartado ``entry_points``**, no un reemplazo de todo
-``setup.py``. Conserva cualquier otro ejecutable previamente registrado.
-Cada entrada sigue el patrón
-``nombre_ejecutable = nombre_paquete.nombre_archivo:funcion_principal``.
-
-Si ya has integrado el monitor articular del curso, **conserva su entrada**
-``monitor_articular``. Para poder lanzarlo por ``ros2 launch`` también
-verifica que ``setup.py`` instale los archivos ``.launch.py``:
 
 .. code-block:: python
 
@@ -708,15 +679,9 @@ en ``xarm_planner_node``.
 
 .. important::
 
-   Este cliente **no comprueba automáticamente** que el hardware sea fake.
-   Confirma ``UFRobotFakeSystemHardware`` con
-   ``ros2 control list_hardware_components`` antes de usar ``--execute``.
-   Un proceso de planificación y otro cliente que ejecuten simultáneamente
-   pueden sobrescribir el último plan del servidor; realiza la práctica
-   secuencialmente.
 
-7. Enviar una posición y orientación (pose cartesiana)
---------------------------------------------------------
+2. Enviar una posición y orientación (pose cartesiana)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Hasta ahora se programaron objetivos para las seis articulaciones mediante
 ``/xarm_joint_plan``. Para solicitar directamente dónde debe llegar el
@@ -981,8 +946,8 @@ puedes añadir ``--execute``. La planificación por pose es de tipo PTP:
 
 El siguiente apartado estudia esa diferencia con detalle.
 
-8. PTP frente a movimiento cartesiano rectilíneo
-------------------------------------------------
+3. PTP frente a movimiento cartesiano rectilíneo
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Hasta aquí hemos solicitado una **configuración articular** de destino.
 El planificador de UFACTORY emplea ``MoveGroupInterface``:
@@ -1026,8 +991,8 @@ exitosa una fracción calculada ``>= 0.9``. La respuesta pública solo incluye
    colisiones y verificar la pose final. Una ampliación posible utiliza
    ``/compute_cartesian_path`` directamente o modifica el servidor C++.
 
-9. Crear B a partir de la pose actual A con TF2
------------------------------------------------
+4. Crear B a partir de la pose actual A con TF2
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En tu sesión el planificador informó:
 
@@ -1181,59 +1146,7 @@ trayectoria **geométrica** del efector; no implica velocidad cartesiana
 constante. El retemporizado y la ejecución son problemas relacionados, pero
 separados.
 
-10. Resultados y preguntas de comprobación
-------------------------------------------
-
-.. list-table:: Registro del laboratorio
-   :header-rows: 1
-   :widths: 33 37 30
-
-   * - Evidencia
-     - Comando o lectura
-     - Resultado esperado
-   * - Controladores
-     - ``ros2 control list_controllers``
-     - Dos controladores activos
-   * - Estado inicial A
-     - ``/joint_states``
-     - Seis posiciones numéricas
-   * - Planificación articular A/B
-     - ``/xarm_joint_plan``
-     - ``success: true`` si hay plan válido
-   * - Ejecución A/B
-     - ``/xarm_exec_plan``
-     - ``success: true`` y cambio en ``/joint_states``
-   * - Pose inicial cartesiana
-     - ``tf2_echo world link_eef``
-     - Traslación y cuaternión
-   * - Planificación por posición/orientación
-     - ``/xarm_pose_plan``
-     - Booleano de planificación, no ejecución
-   * - Planificación rectilínea
-     - ``/xarm_straight_plan``
-     - Booleano; **no** certifica 100 %
-
-**Preguntas y respuestas**
-
-#. ¿Qué diferencias existen entre ``PlanJoint`` y ``PlanPose``? **El primero
-   expresa seis ángulos (rad); el segundo una posición XYZ (m) y un
-   cuaternión (qx, qy, qz, qw)**.
-
-#. ¿Por qué una respuesta ``success: true`` de ``/xarm_joint_plan`` no
-   significa que el robot se haya movido? **Porque solo valida el plan**.
-#. ¿Cuál es el servidor y cuál es el cliente? **Servidor:**
-   ``xarm_planner_node``. **Clientes:** ``ros2 service call`` o nuestro nodo
-   Python de AvigTech.
-#. ¿Qué publica ``/joint_states``? **Los nombres, posiciones, velocidades y
-   esfuerzos (si están disponibles)** de las juntas.
-#. ¿Por qué ``xarm_pose_plan`` no implica una recta A → B? **Porque llama a
-   ``plan()`` para una meta cartesiana, sin imponer el camino geométrico**.
-#. ¿Qué herramienta se utiliza para una trayectoria recta? **El servicio
-   ``/xarm_straight_plan`` basado en ``computeCartesianPath()``**.
-#. ¿Por qué se debe revisar ``fraction``? **Porque el servidor de UFACTORY
-   acepta fracciones desde 0,9 y un plan parcial no garantiza alcanzar B**.
-
-11. Referencias técnicas
+Referencias técnicas
 ------------------------
 
 - `Repositorio xarm_ros2 (rama Jazzy)
@@ -1248,10 +1161,3 @@ separados.
   <https://github.com/xArm-Developer/xarm_ros2/blob/jazzy/xarm_msgs/srv/PlanSingleStraight.srv>`__.
 - `MoveGroupInterface::computeCartesianPath()
   <https://moveit.picknik.ai/main/api/html/classmoveit_1_1planning__interface_1_1MoveGroupInterface.html>`__.
-
-.. note::
-
-   Las lecciones futuras abordarán en profundidad **acciones ROS 2,
-   cinemática y programación de planificación personalizada**. Esta unidad
-   se limita a identificar sus interfaces y demostrar el uso de servicios
-   y estados articulares en un entorno sin hardware físico.

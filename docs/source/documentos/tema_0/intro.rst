@@ -1,5 +1,5 @@
-¿Qué es ROS2?
-=============
+Introducción a ROS2
+====================
 
 ROS 2 (**Robot Operating System 2**) es la evolución del sistema
 original ROS. Aporta mejoras clave en seguridad, rendimiento,
