@@ -1,16 +1,18 @@
 MoveIt 2 en ROS 2 Jazzy
 ========================
 
+Introducción a MoveIt2
+------------------------
+
 1. Fundamentos de MoveIt 2
-----------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 MoveIt 2 es un conjunto de herramientas para planificar movimientos de
 robots, consultar cinemática, comprobar colisiones y coordinar la ejecución
 de trayectorias mediante controladores. No genera por sí mismo señales
 eléctricas para los motores.
 
-Componentes esenciales
-~~~~~~~~~~~~~~~~~~~~~~~~
+**Componentes esenciales**
 
 .. list-table:: Relación entre las herramientas
    :header-rows: 1
@@ -45,8 +47,7 @@ Componentes esenciales
    * - RViz 2
      - Visualiza el robot, los objetivos, las escenas y las trayectorias.
 
-Flujo general
-~~~~~~~~~~~~~~~~
+**Flujo general**
 
 .. code-block:: text
 
@@ -73,9 +74,11 @@ Una trayectoria planificada no es equivalente a una trayectoria ejecutada.
 En la fase de simulación, el controlador simulado puede actualizar estados
 sin disponer de motores ni sensores físicos.
 
+Scara con MoveIt
+-----------------
 
-2. Modelo utilizado: ensamblaje
----------------------------------
+1. Modelo utilizado: ensamblaje
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 El robot de esta práctica tiene cuatro eslabones y tres articulaciones:
 
@@ -135,11 +138,10 @@ Ubicaciones originales:
    ``mi_pkg_python``. El paquete de configuración de MoveIt se crea
    **por separado** como ``ensamblaje_moveit_config``.
 
-3. Preparación del URDF original
-------------------------------------
+2. Preparación del URDF original
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-3.1. Verificar las rutas
-~~~~~~~~~~~~~~~~~~~~~~~~
+**2.1. Verificar las rutas**
 
 .. code-block:: bash
 
@@ -155,16 +157,14 @@ del URDF utilizan rutas como:
 
    <mesh filename="package://mi_pkg_python/urdf/meshes/brazo_link.STL"/>
 
-3.2. Conservar una copia del URDF
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**2.2. Conservar una copia del URDF**
 
 .. code-block:: bash
 
    cp ~/ros2_ws/src/mi_pkg_python/urdf/ensamblaje.urdf \
       ~/ros2_ws/src/mi_pkg_python/urdf/ensamblaje_original.urdf
 
-3.3. Corregir los límites articulares
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**2.3. Corregir los límites articulares**
 
 En el modelo exportado desde SolidWorks, las articulaciones
 ``brazo_joint`` y ``antebrazo_joint`` tenían velocidad y esfuerzo
@@ -192,8 +192,8 @@ Los valores numéricos de esta sección son orientativos para **simulación**;
 no son especificaciones verificadas de actuadores físicos.
 
 
-4. Instalar MoveIt 2 y abrir Setup Assistant
----------------------------------------------------
+3. Instalar MoveIt 2 y abrir Setup Assistant
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En Ubuntu 24.04 LTS con ROS 2 Jazzy:
 
@@ -218,11 +218,10 @@ puede probarse, únicamente para esa ejecución:
 
 Es una solución de compatibilidad gráfica, no una modificación de URDF.
 
-5. Configurar el robot en MoveIt Setup Assistant
-----------------------------------------------------
+4. Configurar el robot en MoveIt Setup Assistant
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-5.1. Start Screen
-~~~~~~~~~~~~~~~~~~~~~~~~
+**4.1. Start Screen**
 
 Seleccionar **Create New MoveIt Configuration Package** y cargar:
 
@@ -233,8 +232,8 @@ Seleccionar **Create New MoveIt Configuration Package** y cargar:
 Pulsar **Load Files**. Se debe visualizar la geometría del robot. Si
 faltan mallas, volver a comprobar el punto 4.
 
-5.2. Self-Collisions
---------------------
+**4.2. Self-Collisions**
+
 
 Seleccionar **Self-Collisions** y presionar **Generate Collision Matrix**.
 Esta operación propone pares de eslabones cuya comprobación de colisión
@@ -247,8 +246,7 @@ puede omitirse. Revisar las exclusiones antes de aceptarlas.
    preparar mallas de colisión simplificadas. Una matriz de colisiones
    generada incorrectamente puede ocultar colisiones relevantes.
 
-5.3. Virtual Joints
--------------------
+**4.3. Virtual Joints**
 
 Para un robot de base fija, el virtual joint es opcional. Se puede
 configurar:
@@ -272,8 +270,7 @@ representan ese marco proporcionen las transformaciones apropiadas.
 En la práctica verificada por el usuario, MoveIt también funcionó sin
 crear este virtual joint: asumió una base fija.
 
-5.4. Planning Groups
-~~~~~~~~~~~~~~~~~~~~~~
+**4.4. Planning Groups**
 
 Crear un nuevo grupo **brazo** con los siguientes parámetros:
 
@@ -303,8 +300,7 @@ Seleccionar **Add Kin. Chain** y definir:
 Guardar el grupo. La cadena debe contener las articulaciones
 ``brazo_joint``, ``antebrazo_joint`` y ``efector_joint``.
 
-5.5. Robot Poses
-~~~~~~~~~~~~~~~~~~~~~~~~
+**4.5. Robot Poses**
 
 Crear posturas articulares asociadas al grupo ``brazo``. Valores de ejemplo:
 
@@ -329,16 +325,14 @@ Guardar **Home** y **Pick** si las dos configuraciones son válidas y
 no presentan colisiones en la escena. Los valores son ejemplos de
 posición articular, no objetivos XYZ del efector.
 
-5.6. End Effectors y Passive Joints
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**4.6. End Effectors y Passive Joints**
 
 En este modelo se puede dejar **End Effectors** sin configurar, porque
 ``efector_link`` ya es el eslabón terminal y no se ha definido un
 mecanismo de pinza independiente. No agregar **Passive Joints** porque
 las tres articulaciones del grupo se consideran actuadas.
 
-5.7. ros2_control URDF Modifications
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**4.7. ros2_control URDF Modifications**
 
 Seleccionar:
 
@@ -364,8 +358,7 @@ tres articulaciones con esos tipos de interfaz.
    también parámetros de valor inicial y la estructura completa
    ``<ros2_control>``. No pegar el fragmento aislado en el URDF.
 
-5.8. ROS 2 Controllers
-~~~~~~~~~~~~~~~~~~~~~~~~
+**4.8. ROS 2 Controllers**
 
 Seleccionar **ROS 2 Controllers**, pulsar **Add Controller** y registrar:
 
@@ -383,8 +376,7 @@ Seleccionar **ROS 2 Controllers**, pulsar **Add Controller** y registrar:
 
 Guardar el controlador.
 
-5.9. MoveIt Controllers
-~~~~~~~~~~~~~~~~~~~~~~~~
+**4.9. MoveIt Controllers**
 
 Seleccionar **MoveIt Controllers**, pulsar **Add Controller** y registrar:
 
@@ -403,15 +395,13 @@ Seleccionar **MoveIt Controllers**, pulsar **Add Controller** y registrar:
 Los nombres de controlador deben coincidir en las dos secciones. La
 interfaz ``FollowJointTrajectory`` se utiliza para enviar trayectorias.
 
-5.10. Perception, Launch Files y Author Information
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**4.10. Perception, Launch Files y Author Information**
 
 * **Perception**: elegir ``None`` si no se dispone de un sensor 3D.
 * **Launch Files**: conservar los archivos sugeridos, incluido ``demo.launch.py``.
 * **Author Information**: escribir los datos de autor y correo de la práctica.
 
-6.11. Configuration Files
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+**4.11. Configuration Files**
 
 Elegir como destino:
 
@@ -422,8 +412,8 @@ Elegir como destino:
 Pulsar **Generate Package**. El nuevo paquete no reemplaza a
 ``mi_pkg_python``.
 
-6. Revisar los archivos generados
------------------------------------
+5. Revisar los archivos generados
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -463,8 +453,7 @@ importantes son:
    No borrar parámetros adicionales de un archivo generado solo porque
    no aparezcan en un ejemplo simplificado.
 
-6.1. Comprobar ``kinematics.yaml``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**5.1. Comprobar ``kinematics.yaml``**
 
 .. code-block:: bash
 
@@ -484,8 +473,7 @@ La última opción es útil al experimentar con la IK de posición de este
 robot de 3 GDL, pero es **opcional** para la planificación puramente
 articular.
 
-6.2. Corregir ``joint_limits.yaml``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**5.2. Corregir ``joint_limits.yaml``**
 
 .. code-block:: bash
 
@@ -531,8 +519,7 @@ aceleraciones en rad/s². Para la prismática son m/s y m/s².
    actuadores reales deben sustituirse por valores validados de los
    motores, reductores, controladores y estructura mecánica.
 
-6.3. Confirmar el hardware simulado
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**5.3. Confirmar el hardware simulado**
 
 La demostración debe disponer de un componente ``ros2_control`` que
 cargue, para esta práctica, el plugin:
@@ -546,8 +533,8 @@ Xacro o URDF complementarios. Revisar el contenido de los archivos
 generados y el registro de lanzamiento; no agregar manualmente un
 segundo bloque ``ros2_control`` duplicado.
 
-7. Compilar e iniciar la demostración
------------------------------------------
+6. Compilar e iniciar la demostración
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
@@ -584,8 +571,8 @@ Verificar los límites que usa MoveIt:
 Espera encontrar ambos controladores en estado ``active`` y el grupo
 ``brazo`` disponible en el panel **MotionPlanning** de RViz.
 
-8. Usar RViz 2 para planificar
--------------------------------
+7. Usar RViz 2 para planificar
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 En el panel **MotionPlanning**:
 
@@ -604,8 +591,7 @@ En el panel **MotionPlanning**:
    trayectoria previamente calculada. **Plan & Execute** solicita ambas
    acciones en secuencia. En esta guía se emplea hardware simulado.
 
-8.1. Pruebas cartesianas
-~~~~~~~~~~~~~~~~~~~~~~~~~~
+**7.1. Pruebas cartesianas**
 
 Con el sistema funcionando, activar **Use Cartesian Path** y probar
 objetivos pequeños y alcanzables. Si la herramienta no conserva la
@@ -620,8 +606,7 @@ En los registros de esta práctica se observaron dos eventos importantes:
 Estas dos observaciones son compatibles: la capacidad de planificar
 movimientos articulares no garantiza planificación cartesiana completa.
 
-8.2. Herramientas del panel MotionPlanning
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**7.2. Herramientas del panel MotionPlanning**
 
 Además de los botones de planificación, RViz 2 ofrece controles para
 inspeccionar y modificar el estado del robot.
@@ -674,8 +659,8 @@ subactuados. Para un robot 2R+1P conviene practicar primero con
 **Joints** y estados articulares conocidos, antes de solicitar poses
 cartesianas arbitrarias.
 
-9. Diagnóstico y errores frecuentes
---------------------------------------
+8. Diagnóstico y errores frecuentes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table:: Mensajes y soluciones
    :header-rows: 1
@@ -709,8 +694,8 @@ cartesianas arbitrarias.
    abierta no implica que ``move_group`` y todos los controladores
    funcionen correctamente.
 
-10. Referencias
-----------------
+9. Referencias
+~~~~~~~~~~~~~~~~~~~~~~~~
 
 * `MoveIt Setup Assistant (oficial) <https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html>`_.
 * `MoveIt Quickstart in RViz <https://moveit.picknik.ai/main/doc/tutorials/quickstart_in_rviz/quickstart_in_rviz_tutorial.html>`_.
