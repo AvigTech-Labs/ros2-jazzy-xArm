@@ -78,7 +78,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#compilar-e-iniciar-la-demostracion">6. Compilar e iniciar la demostración</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#usar-rviz-2-para-planificar">7. Usar RViz 2 para planificar</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#diagnostico-y-errores-frecuentes">8. Diagnóstico y errores frecuentes</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#referencias">9. Referencias</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#correciones-ik-y-limites-para-un-robot">9. Correciones IK y límites para un robot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#referencias">10. Referencias</a></li>
 </ul>
 </li>
 </ul>
@@ -851,8 +852,45 @@ de terminal y determinar qué <strong>proceso</strong> falló. Una ventana de RV
 abierta no implica que <code class="docutils literal notranslate"><span class="pre">move_group</span></code> y todos los controladores
 funcionen correctamente.</p>
 </div>
-<ol class="arabic simple" start="9">
-<li><p>Correciones IK y límites para un robot</p></li>
+</section>
+<section id="correciones-ik-y-limites-para-un-robot">
+<h3>9. Correciones IK y límites para un robot<a class="headerlink" href="#correciones-ik-y-limites-para-un-robot" title="Link to this heading"></a></h3>
+<p>archivo de configuración de límites dinámicos del robot</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># joint_limits.yaml allows the dynamics properties specified in the URDF to be overwritten or augmented as needed</span>
+<span class="c1"># For beginners, we downscale velocity and acceleration limits.</span>
+<span class="c1"># You can always specify higher scaling factors (&lt;= 1.0) in your motion requests.  # Increase the values below to 1.0 to always move at maximum speed.</span>
+default_velocity_scaling_factor:<span class="w"> </span><span class="m">0</span>.1
+default_acceleration_scaling_factor:<span class="w"> </span><span class="m">0</span>.1
+
+<span class="c1"># Specific joint properties can be changed with the keys [max_position, min_position, max_velocity, max_acceleration]</span>
+<span class="c1"># Joint limits can be turned off with [has_velocity_limits, has_acceleration_limits]</span>
+joint_limits:
+antebrazo_joint:
+<span class="w">    </span>has_velocity_limits:<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span>max_velocity:<span class="w"> </span><span class="m">1</span>.0
+<span class="w">    </span>has_acceleration_limits:<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span>max_acceleration:<span class="w"> </span><span class="m">1</span>.0
+brazo_joint:
+<span class="w">    </span>has_velocity_limits:<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span>max_velocity:<span class="w"> </span><span class="m">1</span>.0
+<span class="w">    </span>has_acceleration_limits:<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span>max_acceleration:<span class="w"> </span><span class="m">1</span>.0
+efector_joint:
+<span class="w">    </span>has_velocity_limits:<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span>max_velocity:<span class="w"> </span><span class="m">0</span>.25
+<span class="w">    </span>has_acceleration_limits:<span class="w"> </span><span class="nb">true</span>
+<span class="w">    </span>max_acceleration:<span class="w"> </span><span class="m">0</span>.25
+</pre></div>
+</div>
+<p>archivo de configuración del motor moveit</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>brazo:
+kinematics_solver:<span class="w"> </span>kdl_kinematics_plugin/KDLKinematicsPlugin
+kinematics_solver_search_resolution:<span class="w"> </span><span class="m">0</span>.0050000000000000001
+kinematics_solver_timeout:<span class="w"> </span><span class="m">0</span>.050000000000000003
+position_only_ik:<span class="w"> </span><span class="nb">true</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="10">
 <li><p>Control a través de un nodo</p></li>
 </ol>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Control XYZ del robot ensamblaje mediante MoveIt 2 (ROS 2 Jazzy).</span>
@@ -1065,7 +1103,7 @@ funcionen correctamente.</p>
 </div>
 </section>
 <section id="referencias">
-<h3>9. Referencias<a class="headerlink" href="#referencias" title="Link to this heading"></a></h3>
+<h3>10. Referencias<a class="headerlink" href="#referencias" title="Link to this heading"></a></h3>
 <ul class="simple">
 <li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html">MoveIt Setup Assistant (oficial)</a>.</p></li>
 <li><p><a class="reference external" href="https://moveit.picknik.ai/main/doc/tutorials/quickstart_in_rviz/quickstart_in_rviz_tutorial.html">MoveIt Quickstart in RViz</a>.</p></li>
