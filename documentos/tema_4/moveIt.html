@@ -851,6 +851,218 @@ de terminal y determinar qué <strong>proceso</strong> falló. Una ventana de RV
 abierta no implica que <code class="docutils literal notranslate"><span class="pre">move_group</span></code> y todos los controladores
 funcionen correctamente.</p>
 </div>
+<ol class="arabic simple" start="9">
+<li><p>Correciones IK y límites para un robot</p></li>
+<li><p>Control a través de un nodo</p></li>
+</ol>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Control XYZ del robot ensamblaje mediante MoveIt 2 (ROS 2 Jazzy).</span>
+
+<span class="sd">Primero obtiene la IK con /compute_ik y luego solicita planificación o</span>
+<span class="sd">planificación + ejecución a /move_action. Por defecto NO ejecuta motores.</span>
+
+<span class="sd">Ejemplos:</span>
+
+<span class="sd">0.55 0.05 0.06</span>
+
+<span class="sd">0.55 0.05 0.06 --ejecutar</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.action</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActionClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.duration</span><span class="w"> </span><span class="kn">import</span> <span class="n">Duration</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rclpy.node</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">moveit_msgs.action</span><span class="w"> </span><span class="kn">import</span> <span class="n">MoveGroup</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">moveit_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Constraints</span><span class="p">,</span> <span class="n">DisplayTrajectory</span><span class="p">,</span> <span class="n">JointConstraint</span><span class="p">,</span> <span class="n">MoveItErrorCodes</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">moveit_msgs.srv</span><span class="w"> </span><span class="kn">import</span> <span class="n">GetPositionIK</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sensor_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">JointState</span>
+
+<span class="c1"># Los nombres deben coincidir con el URDF, SRDF y grupo creado en MoveIt Setup Assistant.</span>
+<span class="n">GRUPO</span> <span class="o">=</span> <span class="s1">'brazo'</span>
+<span class="n">BASE</span> <span class="o">=</span> <span class="s1">'base_link'</span>
+<span class="n">EFECTOR</span> <span class="o">=</span> <span class="s1">'efector_link'</span>
+<span class="n">ARTICULACIONES</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'brazo_joint'</span><span class="p">,</span> <span class="s1">'antebrazo_joint'</span><span class="p">,</span> <span class="s1">'efector_joint'</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ControlScaraXYZ</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="c1"># Inicializa el nodo y sus interfaces de comunicación con MoveIt.</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="s1">'control_scara_xyz'</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">estado</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Último mensaje de posiciones articulares disponible.</span>
+        <span class="c1"># Suscripción: estados actuales publicados por joint_state_broadcaster.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span><span class="n">JointState</span><span class="p">,</span> <span class="s1">'/joint_states'</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">recibir_estado</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+        <span class="c1"># Servicio ROS 2: convierte la posición XYZ objetivo en valores articulares.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ik</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_client</span><span class="p">(</span><span class="n">GetPositionIK</span><span class="p">,</span> <span class="s1">'/compute_ik'</span><span class="p">)</span>
+        <span class="c1"># Acción ROS 2: planifica la trayectoria y, opcionalmente, la ejecuta.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">move_group</span> <span class="o">=</span> <span class="n">ActionClient</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">MoveGroup</span><span class="p">,</span> <span class="s1">'/move_action'</span><span class="p">)</span>
+        <span class="c1"># Publica la trayectoria calculada para reproducirla desde RViz.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">publicador_plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span><span class="n">DisplayTrajectory</span><span class="p">,</span> <span class="s1">'/display_planned_path'</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">recibir_estado</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mensaje</span><span class="p">):</span>
+        <span class="c1"># Acepta únicamente mensajes que contienen las tres articulaciones del SCARA.</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">nombre</span> <span class="ow">in</span> <span class="n">mensaje</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">nombre</span> <span class="ow">in</span> <span class="n">ARTICULACIONES</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">estado</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">mensaje</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">esperar_estado</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">espera</span><span class="o">=</span><span class="mf">10.0</span><span class="p">):</span>
+        <span class="c1"># Procesa callbacks hasta recibir /joint_states o agotar el tiempo de espera.</span>
+        <span class="n">limite</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">espera</span>
+        <span class="k">while</span> <span class="n">rclpy</span><span class="o">.</span><span class="n">ok</span><span class="p">()</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">estado</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">limite</span><span class="p">:</span>
+            <span class="n">rclpy</span><span class="o">.</span><span class="n">spin_once</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout_sec</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">estado</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'No se reciben las 3 articulaciones en /joint_states'</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">calcular_ik</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
+        <span class="c1"># IK: obtiene q1, q2 y d3 para una posición XYZ, sin mover el robot.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">ik</span><span class="o">.</span><span class="n">wait_for_service</span><span class="p">(</span><span class="n">timeout_sec</span><span class="o">=</span><span class="mf">10.0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'No está disponible el servicio /compute_ik'</span><span class="p">)</span>
+
+        <span class="c1"># Crea la solicitud de cinemática inversa para el grupo y efector indicados.</span>
+        <span class="n">solicitud</span> <span class="o">=</span> <span class="n">GetPositionIK</span><span class="o">.</span><span class="n">Request</span><span class="p">()</span>
+        <span class="n">datos</span> <span class="o">=</span> <span class="n">solicitud</span><span class="o">.</span><span class="n">ik_request</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">group_name</span> <span class="o">=</span> <span class="n">GRUPO</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">ik_link_name</span> <span class="o">=</span> <span class="n">EFECTOR</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">pose_stamped</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">frame_id</span> <span class="o">=</span> <span class="n">BASE</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">pose_stamped</span><span class="o">.</span><span class="n">header</span><span class="o">.</span><span class="n">stamp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_clock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">to_msg</span><span class="p">()</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">pose_stamped</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">pose_stamped</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">y</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">pose_stamped</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">z</span> <span class="o">=</span> <span class="n">z</span>
+        <span class="c1"># Quaternion identidad; position_only_ik evita exigir esta orientación a KDL.</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">pose_stamped</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">orientation</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="c1"># Usa el estado articular recibido como semilla de la búsqueda de IK.</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">robot_state</span><span class="o">.</span><span class="n">joint_state</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">estado</span><span class="p">)</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">robot_state</span><span class="o">.</span><span class="n">is_diff</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="c1"># Descarta soluciones en colisión según la escena de planificación de MoveIt.</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">avoid_collisions</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">datos</span><span class="o">.</span><span class="n">timeout</span> <span class="o">=</span> <span class="n">Duration</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">to_msg</span><span class="p">()</span>
+
+        <span class="c1"># Llama al servicio de manera asíncrona y espera procesando eventos ROS.</span>
+        <span class="n">futuro</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ik</span><span class="o">.</span><span class="n">call_async</span><span class="p">(</span><span class="n">solicitud</span><span class="p">)</span>
+        <span class="n">rclpy</span><span class="o">.</span><span class="n">spin_until_future_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">futuro</span><span class="p">,</span> <span class="n">timeout_sec</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">futuro</span><span class="o">.</span><span class="n">done</span><span class="p">()</span> <span class="ow">or</span> <span class="n">futuro</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'El servicio /compute_ik no respondió a tiempo'</span><span class="p">)</span>
+
+        <span class="n">respuesta</span> <span class="o">=</span> <span class="n">futuro</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">respuesta</span><span class="o">.</span><span class="n">error_code</span><span class="o">.</span><span class="n">val</span> <span class="o">!=</span> <span class="n">MoveItErrorCodes</span><span class="o">.</span><span class="n">SUCCESS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'No se encontró una IK válida. Código MoveIt: </span><span class="si">{</span><span class="n">respuesta</span><span class="o">.</span><span class="n">error_code</span><span class="o">.</span><span class="n">val</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+        <span class="c1"># Extrae solo los tres grados de libertad; la respuesta puede incluir más joints.</span>
+        <span class="n">joint_state</span> <span class="o">=</span> <span class="n">respuesta</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">joint_state</span>
+        <span class="n">posiciones</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">joint_state</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">joint_state</span><span class="o">.</span><span class="n">position</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">nombre</span> <span class="ow">in</span> <span class="n">posiciones</span> <span class="k">for</span> <span class="n">nombre</span> <span class="ow">in</span> <span class="n">ARTICULACIONES</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'La respuesta IK no contiene las tres articulaciones'</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">nombre</span><span class="p">:</span> <span class="n">posiciones</span><span class="p">[</span><span class="n">nombre</span><span class="p">]</span> <span class="k">for</span> <span class="n">nombre</span> <span class="ow">in</span> <span class="n">ARTICULACIONES</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">mover</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">posiciones</span><span class="p">,</span> <span class="n">ejecutar</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">velocidad</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+        <span class="c1"># Construye un objetivo articular para OMPL y espera su resultado final.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">move_group</span><span class="o">.</span><span class="n">wait_for_server</span><span class="p">(</span><span class="n">timeout_sec</span><span class="o">=</span><span class="mf">10.0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'No está disponible la acción /move_action'</span><span class="p">)</span>
+
+        <span class="c1"># Parámetros de planificación: intentos, tiempo máximo y factores de velocidad.</span>
+        <span class="n">objetivo</span> <span class="o">=</span> <span class="n">MoveGroup</span><span class="o">.</span><span class="n">Goal</span><span class="p">()</span>
+        <span class="n">req</span> <span class="o">=</span> <span class="n">objetivo</span><span class="o">.</span><span class="n">request</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">group_name</span> <span class="o">=</span> <span class="n">GRUPO</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">pipeline_id</span> <span class="o">=</span> <span class="s1">'ompl'</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">num_planning_attempts</span> <span class="o">=</span> <span class="mi">3</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">allowed_planning_time</span> <span class="o">=</span> <span class="mf">5.0</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">max_velocity_scaling_factor</span> <span class="o">=</span> <span class="n">velocidad</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">max_acceleration_scaling_factor</span> <span class="o">=</span> <span class="n">velocidad</span>
+        <span class="c1"># Parte del estado actual conocido por MoveIt, no de una postura fija.</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">start_state</span><span class="o">.</span><span class="n">is_diff</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="c1"># Cada JointConstraint indica la posición deseada y su tolerancia admisible.</span>
+        <span class="n">restricciones</span> <span class="o">=</span> <span class="n">Constraints</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">valor</span> <span class="ow">in</span> <span class="n">posiciones</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># La prismática usa metros; las revolutas utilizan radianes.</span>
+            <span class="n">tolerancia</span> <span class="o">=</span> <span class="mf">0.002</span> <span class="k">if</span> <span class="n">nombre</span> <span class="o">==</span> <span class="s1">'efector_joint'</span> <span class="k">else</span> <span class="mf">0.01</span>
+            <span class="n">restricciones</span><span class="o">.</span><span class="n">joint_constraints</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">JointConstraint</span><span class="p">(</span>
+                <span class="n">joint_name</span><span class="o">=</span><span class="n">nombre</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">valor</span><span class="p">),</span>
+                <span class="n">tolerance_above</span><span class="o">=</span><span class="n">tolerancia</span><span class="p">,</span> <span class="n">tolerance_below</span><span class="o">=</span><span class="n">tolerancia</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span>
+            <span class="p">))</span>
+        <span class="n">req</span><span class="o">.</span><span class="n">goal_constraints</span> <span class="o">=</span> <span class="p">[</span><span class="n">restricciones</span><span class="p">]</span>
+
+        <span class="c1"># Sin --ejecutar solo se calcula el plan; con --ejecutar se solicita movimiento.</span>
+        <span class="n">objetivo</span><span class="o">.</span><span class="n">planning_options</span><span class="o">.</span><span class="n">plan_only</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">ejecutar</span>
+        <span class="n">objetivo</span><span class="o">.</span><span class="n">planning_options</span><span class="o">.</span><span class="n">look_around</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">objetivo</span><span class="o">.</span><span class="n">planning_options</span><span class="o">.</span><span class="n">replan</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">objetivo</span><span class="o">.</span><span class="n">planning_options</span><span class="o">.</span><span class="n">planning_scene_diff</span><span class="o">.</span><span class="n">is_diff</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="n">objetivo</span><span class="o">.</span><span class="n">planning_options</span><span class="o">.</span><span class="n">planning_scene_diff</span><span class="o">.</span><span class="n">robot_state</span><span class="o">.</span><span class="n">is_diff</span> <span class="o">=</span> <span class="kc">True</span>
+
+        <span class="c1"># Envía el objetivo de acción y espera confirmación de que fue aceptado.</span>
+        <span class="n">envio</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">move_group</span><span class="o">.</span><span class="n">send_goal_async</span><span class="p">(</span><span class="n">objetivo</span><span class="p">)</span>
+        <span class="n">rclpy</span><span class="o">.</span><span class="n">spin_until_future_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">envio</span><span class="p">,</span> <span class="n">timeout_sec</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">envio</span><span class="o">.</span><span class="n">done</span><span class="p">()</span> <span class="ow">or</span> <span class="n">envio</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'MoveIt no respondió al enviar el objetivo'</span><span class="p">)</span>
+        <span class="n">manejador</span> <span class="o">=</span> <span class="n">envio</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">manejador</span><span class="o">.</span><span class="n">accepted</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'MoveIt rechazó la solicitud de movimiento'</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s1">'Ejecutando...'</span> <span class="k">if</span> <span class="n">ejecutar</span> <span class="k">else</span> <span class="s1">'Calculando trayectoria (sin ejecutar)...'</span><span class="p">)</span>
+        <span class="c1"># Espera la finalización real de la planificación/ejecución.</span>
+        <span class="n">futuro</span> <span class="o">=</span> <span class="n">manejador</span><span class="o">.</span><span class="n">get_result_async</span><span class="p">()</span>
+        <span class="n">rclpy</span><span class="o">.</span><span class="n">spin_until_future_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">futuro</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">futuro</span><span class="o">.</span><span class="n">done</span><span class="p">()</span> <span class="ow">or</span> <span class="n">futuro</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'No se recibió el resultado de MoveIt'</span><span class="p">)</span>
+
+        <span class="c1"># Comprueba el código de MoveIt antes de considerar el objetivo completado.</span>
+        <span class="n">resultado</span> <span class="o">=</span> <span class="n">futuro</span><span class="o">.</span><span class="n">result</span><span class="p">()</span><span class="o">.</span><span class="n">result</span>
+        <span class="k">if</span> <span class="n">resultado</span><span class="o">.</span><span class="n">error_code</span><span class="o">.</span><span class="n">val</span> <span class="o">!=</span> <span class="n">MoveItErrorCodes</span><span class="o">.</span><span class="n">SUCCESS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Falló planificación o ejecución. Código MoveIt: </span><span class="si">{</span><span class="n">resultado</span><span class="o">.</span><span class="n">error_code</span><span class="o">.</span><span class="n">val</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="c1"># Muestra en RViz el plan calculado, aunque no se haya ejecutado.</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">resultado</span><span class="o">.</span><span class="n">planned_trajectory</span><span class="o">.</span><span class="n">joint_trajectory</span><span class="o">.</span><span class="n">points</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n</span><span class="p">:</span>
+            <span class="n">visualizacion</span> <span class="o">=</span> <span class="n">DisplayTrajectory</span><span class="p">()</span>
+            <span class="n">visualizacion</span><span class="o">.</span><span class="n">model_id</span> <span class="o">=</span> <span class="s1">'ensamblaje'</span>
+            <span class="n">visualizacion</span><span class="o">.</span><span class="n">trajectory_start</span> <span class="o">=</span> <span class="n">resultado</span><span class="o">.</span><span class="n">trajectory_start</span>
+            <span class="n">visualizacion</span><span class="o">.</span><span class="n">trajectory</span> <span class="o">=</span> <span class="p">[</span><span class="n">resultado</span><span class="o">.</span><span class="n">planned_trajectory</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">publicador_plan</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">visualizacion</span><span class="p">)</span>
+            <span class="n">rclpy</span><span class="o">.</span><span class="n">spin_once</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timeout_sec</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Objetivo completado. Puntos planificados: </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="c1"># argparse permite introducir X Y Z y opciones desde ros2 run.</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s1">'Control cartesiano XYZ de ensamblaje con MoveIt 2'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'x'</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Coordenada X en metros respecto a base_link'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'y'</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Coordenada Y en metros respecto a base_link'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'z'</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Coordenada Z en metros respecto a base_link'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--ejecutar'</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Planificar Y ejecutar (por defecto: solo plan)'</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s1">'--velocidad'</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'Factor de velocidad y aceleración (0, 1]'</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="c1"># Evita NaN, infinitos y factores de velocidad fuera de rango.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">z</span><span class="p">)):</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'Las coordenadas deben ser números finitos'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">args</span><span class="o">.</span><span class="n">velocidad</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'--velocidad debe estar entre 0 (excluido) y 1 (incluido)'</span><span class="p">)</span>
+
+    <span class="c1"># Inicia ROS, obtiene el estado actual, solicita IK y planifica/ejecuta.</span>
+    <span class="n">rclpy</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+    <span class="n">nodo</span> <span class="o">=</span> <span class="n">ControlScaraXYZ</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">nodo</span><span class="o">.</span><span class="n">esperar_estado</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Objetivo XYZ: (</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">x</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">, </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">y</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">, </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">z</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1">) m'</span><span class="p">)</span>
+        <span class="n">posiciones</span> <span class="o">=</span> <span class="n">nodo</span><span class="o">.</span><span class="n">calcular_ik</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">z</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">nombre</span><span class="p">,</span> <span class="n">valor</span> <span class="ow">in</span> <span class="n">posiciones</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">nombre</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">valor</span><span class="si">:</span><span class="s1">.5f</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="s2">"m"</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">nombre</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"efector_joint"</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s2">"rad"</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">nodo</span><span class="o">.</span><span class="n">mover</span><span class="p">(</span><span class="n">posiciones</span><span class="p">,</span> <span class="n">ejecutar</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">ejecutar</span><span class="p">,</span> <span class="n">velocidad</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">velocidad</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">RuntimeError</span><span class="p">,</span> <span class="ne">KeyboardInterrupt</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="n">nodo</span><span class="o">.</span><span class="n">get_logger</span><span class="p">()</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">'Interrumpido'</span><span class="p">)</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># Libera el nodo y finaliza correctamente el contexto de ROS 2.</span>
+        <span class="n">nodo</span><span class="o">.</span><span class="n">destroy_node</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">rclpy</span><span class="o">.</span><span class="n">ok</span><span class="p">():</span>
+            <span class="n">rclpy</span><span class="o">.</span><span class="n">shutdown</span><span class="p">()</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
 </section>
 <section id="referencias">
 <h3>9. Referencias<a class="headerlink" href="#referencias" title="Link to this heading"></a></h3>
