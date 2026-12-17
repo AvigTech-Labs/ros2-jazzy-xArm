@@ -694,6 +694,222 @@ cartesianas arbitrarias.
    abierta no implica que ``move_group`` y todos los controladores
    funcionen correctamente.
 
+
+9. Correciones IK y límites para un robot
+
+10. Control a través de un nodo
+
+.. code-block:: python
+
+    """Control XYZ del robot ensamblaje mediante MoveIt 2 (ROS 2 Jazzy).
+
+    Primero obtiene la IK con /compute_ik y luego solicita planificación o
+    planificación + ejecución a /move_action. Por defecto NO ejecuta motores.
+
+    Ejemplos:
+
+    0.55 0.05 0.06
+
+    0.55 0.05 0.06 --ejecutar
+    """
+
+    import argparse
+    import copy
+    import math
+    import sys
+    import time
+
+    import rclpy
+    from rclpy.action import ActionClient
+    from rclpy.duration import Duration
+    from rclpy.node import Node
+    from moveit_msgs.action import MoveGroup
+    from moveit_msgs.msg import Constraints, DisplayTrajectory, JointConstraint, MoveItErrorCodes
+    from moveit_msgs.srv import GetPositionIK
+    from sensor_msgs.msg import JointState
+
+    # Los nombres deben coincidir con el URDF, SRDF y grupo creado en MoveIt Setup Assistant.
+    GRUPO = 'brazo'
+    BASE = 'base_link'
+    EFECTOR = 'efector_link'
+    ARTICULACIONES = ('brazo_joint', 'antebrazo_joint', 'efector_joint')
+
+
+    class ControlScaraXYZ(Node):
+        def __init__(self):
+            # Inicializa el nodo y sus interfaces de comunicación con MoveIt.
+            super().__init__('control_scara_xyz')
+            self.estado = None  # Último mensaje de posiciones articulares disponible.
+            # Suscripción: estados actuales publicados por joint_state_broadcaster.
+            self.create_subscription(JointState, '/joint_states', self.recibir_estado, 10)
+            # Servicio ROS 2: convierte la posición XYZ objetivo en valores articulares.
+            self.ik = self.create_client(GetPositionIK, '/compute_ik')
+            # Acción ROS 2: planifica la trayectoria y, opcionalmente, la ejecuta.
+            self.move_group = ActionClient(self, MoveGroup, '/move_action')
+            # Publica la trayectoria calculada para reproducirla desde RViz.
+            self.publicador_plan = self.create_publisher(DisplayTrajectory, '/display_planned_path', 10)
+
+        def recibir_estado(self, mensaje):
+            # Acepta únicamente mensajes que contienen las tres articulaciones del SCARA.
+            if all(nombre in mensaje.name for nombre in ARTICULACIONES):
+                self.estado = copy.deepcopy(mensaje)
+
+        def esperar_estado(self, espera=10.0):
+            # Procesa callbacks hasta recibir /joint_states o agotar el tiempo de espera.
+            limite = time.monotonic() + espera
+            while rclpy.ok() and self.estado is None and time.monotonic() < limite:
+                rclpy.spin_once(self, timeout_sec=0.1)
+            if self.estado is None:
+                raise RuntimeError('No se reciben las 3 articulaciones en /joint_states')
+
+        def calcular_ik(self, x, y, z):
+            # IK: obtiene q1, q2 y d3 para una posición XYZ, sin mover el robot.
+            if not self.ik.wait_for_service(timeout_sec=10.0):
+                raise RuntimeError('No está disponible el servicio /compute_ik')
+
+            # Crea la solicitud de cinemática inversa para el grupo y efector indicados.
+            solicitud = GetPositionIK.Request()
+            datos = solicitud.ik_request
+            datos.group_name = GRUPO
+            datos.ik_link_name = EFECTOR
+            datos.pose_stamped.header.frame_id = BASE
+            datos.pose_stamped.header.stamp = self.get_clock().now().to_msg()
+            datos.pose_stamped.pose.position.x = x
+            datos.pose_stamped.pose.position.y = y
+            datos.pose_stamped.pose.position.z = z
+            # Quaternion identidad; position_only_ik evita exigir esta orientación a KDL.
+            datos.pose_stamped.pose.orientation.w = 1.0
+            # Usa el estado articular recibido como semilla de la búsqueda de IK.
+            datos.robot_state.joint_state = copy.deepcopy(self.estado)
+            datos.robot_state.is_diff = True
+            # Descarta soluciones en colisión según la escena de planificación de MoveIt.
+            datos.avoid_collisions = True
+            datos.timeout = Duration(seconds=1.0).to_msg()
+
+            # Llama al servicio de manera asíncrona y espera procesando eventos ROS.
+            futuro = self.ik.call_async(solicitud)
+            rclpy.spin_until_future_complete(self, futuro, timeout_sec=15.0)
+            if not futuro.done() or futuro.result() is None:
+                raise RuntimeError('El servicio /compute_ik no respondió a tiempo')
+
+            respuesta = futuro.result()
+            if respuesta.error_code.val != MoveItErrorCodes.SUCCESS:
+                raise RuntimeError(f'No se encontró una IK válida. Código MoveIt: {respuesta.error_code.val}')
+
+            # Extrae solo los tres grados de libertad; la respuesta puede incluir más joints.
+            joint_state = respuesta.solution.joint_state
+            posiciones = dict(zip(joint_state.name, joint_state.position))
+            if not all(nombre in posiciones for nombre in ARTICULACIONES):
+                raise RuntimeError('La respuesta IK no contiene las tres articulaciones')
+            return {nombre: posiciones[nombre] for nombre in ARTICULACIONES}
+
+        def mover(self, posiciones, ejecutar=False, velocidad=0.1):
+            # Construye un objetivo articular para OMPL y espera su resultado final.
+            if not self.move_group.wait_for_server(timeout_sec=10.0):
+                raise RuntimeError('No está disponible la acción /move_action')
+
+            # Parámetros de planificación: intentos, tiempo máximo y factores de velocidad.
+            objetivo = MoveGroup.Goal()
+            req = objetivo.request
+            req.group_name = GRUPO
+            req.pipeline_id = 'ompl'
+            req.num_planning_attempts = 3
+            req.allowed_planning_time = 5.0
+            req.max_velocity_scaling_factor = velocidad
+            req.max_acceleration_scaling_factor = velocidad
+            # Parte del estado actual conocido por MoveIt, no de una postura fija.
+            req.start_state.is_diff = True
+
+            # Cada JointConstraint indica la posición deseada y su tolerancia admisible.
+            restricciones = Constraints()
+            for nombre, valor in posiciones.items():
+                # La prismática usa metros; las revolutas utilizan radianes.
+                tolerancia = 0.002 if nombre == 'efector_joint' else 0.01
+                restricciones.joint_constraints.append(JointConstraint(
+                    joint_name=nombre, position=float(valor),
+                    tolerance_above=tolerancia, tolerance_below=tolerancia, weight=1.0
+                ))
+            req.goal_constraints = [restricciones]
+
+            # Sin --ejecutar solo se calcula el plan; con --ejecutar se solicita movimiento.
+            objetivo.planning_options.plan_only = not ejecutar
+            objetivo.planning_options.look_around = False
+            objetivo.planning_options.replan = False
+            objetivo.planning_options.planning_scene_diff.is_diff = True
+            objetivo.planning_options.planning_scene_diff.robot_state.is_diff = True
+
+            # Envía el objetivo de acción y espera confirmación de que fue aceptado.
+            envio = self.move_group.send_goal_async(objetivo)
+            rclpy.spin_until_future_complete(self, envio, timeout_sec=15.0)
+            if not envio.done() or envio.result() is None:
+                raise RuntimeError('MoveIt no respondió al enviar el objetivo')
+            manejador = envio.result()
+            if not manejador.accepted:
+                raise RuntimeError('MoveIt rechazó la solicitud de movimiento')
+
+            self.get_logger().info('Ejecutando...' if ejecutar else 'Calculando trayectoria (sin ejecutar)...')
+            # Espera la finalización real de la planificación/ejecución.
+            futuro = manejador.get_result_async()
+            rclpy.spin_until_future_complete(self, futuro)
+            if not futuro.done() or futuro.result() is None:
+                raise RuntimeError('No se recibió el resultado de MoveIt')
+
+            # Comprueba el código de MoveIt antes de considerar el objetivo completado.
+            resultado = futuro.result().result
+            if resultado.error_code.val != MoveItErrorCodes.SUCCESS:
+                raise RuntimeError(f'Falló planificación o ejecución. Código MoveIt: {resultado.error_code.val}')
+            # Muestra en RViz el plan calculado, aunque no se haya ejecutado.
+            n = len(resultado.planned_trajectory.joint_trajectory.points)
+            if n:
+                visualizacion = DisplayTrajectory()
+                visualizacion.model_id = 'ensamblaje'
+                visualizacion.trajectory_start = resultado.trajectory_start
+                visualizacion.trajectory = [resultado.planned_trajectory]
+                self.publicador_plan.publish(visualizacion)
+                rclpy.spin_once(self, timeout_sec=0.3)
+            self.get_logger().info(f'Objetivo completado. Puntos planificados: {n}')
+
+
+    def main():
+        # argparse permite introducir X Y Z y opciones desde ros2 run.
+        parser = argparse.ArgumentParser(description='Control cartesiano XYZ de ensamblaje con MoveIt 2')
+        parser.add_argument('x', type=float, help='Coordenada X en metros respecto a base_link')
+        parser.add_argument('y', type=float, help='Coordenada Y en metros respecto a base_link')
+        parser.add_argument('z', type=float, help='Coordenada Z en metros respecto a base_link')
+        parser.add_argument('--ejecutar', action='store_true', help='Planificar Y ejecutar (por defecto: solo plan)')
+        parser.add_argument('--velocidad', type=float, default=0.1, help='Factor de velocidad y aceleración (0, 1]')
+        args = parser.parse_args()
+        # Evita NaN, infinitos y factores de velocidad fuera de rango.
+        if not all(math.isfinite(v) for v in (args.x, args.y, args.z)):
+            parser.error('Las coordenadas deben ser números finitos')
+        if not 0.0 < args.velocidad <= 1.0:
+            parser.error('--velocidad debe estar entre 0 (excluido) y 1 (incluido)')
+
+        # Inicia ROS, obtiene el estado actual, solicita IK y planifica/ejecuta.
+        rclpy.init()
+        nodo = ControlScaraXYZ()
+        try:
+            nodo.esperar_estado()
+            print(f'Objetivo XYZ: ({args.x:.4f}, {args.y:.4f}, {args.z:.4f}) m')
+            posiciones = nodo.calcular_ik(args.x, args.y, args.z)
+            for nombre, valor in posiciones.items():
+                print(f'  {nombre}: {valor:.5f} {"m" if nombre == "efector_joint" else "rad"}')
+            nodo.mover(posiciones, ejecutar=args.ejecutar, velocidad=args.velocidad)
+        except (RuntimeError, KeyboardInterrupt) as exc:
+            nodo.get_logger().error(str(exc) or 'Interrumpido')
+            sys.exit(1)
+        finally:
+            # Libera el nodo y finaliza correctamente el contexto de ROS 2.
+            nodo.destroy_node()
+            if rclpy.ok():
+                rclpy.shutdown()
+
+
+    if __name__ == '__main__':
+        main()
+
+
+
 9. Referencias
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
