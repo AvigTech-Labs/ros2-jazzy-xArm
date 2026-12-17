@@ -696,6 +696,46 @@ cartesianas arbitrarias.
 
 
 9. Correciones IK y límites para un robot
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+archivo de configuración de límites dinámicos del robot
+
+.. code-block:: bash
+
+    # joint_limits.yaml allows the dynamics properties specified in the URDF to be overwritten or augmented as needed
+    # For beginners, we downscale velocity and acceleration limits.
+    # You can always specify higher scaling factors (<= 1.0) in your motion requests.  # Increase the values below to 1.0 to always move at maximum speed.
+    default_velocity_scaling_factor: 0.1
+    default_acceleration_scaling_factor: 0.1
+
+    # Specific joint properties can be changed with the keys [max_position, min_position, max_velocity, max_acceleration]
+    # Joint limits can be turned off with [has_velocity_limits, has_acceleration_limits]
+    joint_limits:
+    antebrazo_joint:
+        has_velocity_limits: true
+        max_velocity: 1.0
+        has_acceleration_limits: true
+        max_acceleration: 1.0
+    brazo_joint:
+        has_velocity_limits: true
+        max_velocity: 1.0
+        has_acceleration_limits: true
+        max_acceleration: 1.0
+    efector_joint:
+        has_velocity_limits: true
+        max_velocity: 0.25
+        has_acceleration_limits: true
+        max_acceleration: 0.25
+
+archivo de configuración del motor moveit
+
+.. code-block:: bash
+
+    brazo:
+    kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+    kinematics_solver_search_resolution: 0.0050000000000000001
+    kinematics_solver_timeout: 0.050000000000000003
+    position_only_ik: true
 
 10. Control a través de un nodo
 
@@ -910,7 +950,7 @@ cartesianas arbitrarias.
 
 
 
-9. Referencias
+10. Referencias
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
 * `MoveIt Setup Assistant (oficial) <https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html>`_.
